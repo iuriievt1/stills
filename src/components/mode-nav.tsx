@@ -27,7 +27,7 @@ export function ModeNav() {
   return (
     <nav
       aria-label="Modes"
-      className="absolute left-1/2 flex -translate-x-1/2 gap-0.5 rounded-full bg-ink/5 p-1"
+      className="absolute left-1/2 hidden -translate-x-1/2 gap-0.5 rounded-full bg-ink/5 p-1 md:flex"
     >
       {MODES.map((mode) => {
         const isActive = mode.paths.includes(pathname);

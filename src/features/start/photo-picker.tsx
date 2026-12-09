@@ -8,7 +8,7 @@ import { ExampleList } from "./example-list";
 import { PhotoDropZone } from "./photo-drop-zone";
 
 export function PhotoPicker() {
-  const { intake, openFile, openExample } = usePhotoIntake();
+  const { intake, openFile, openUrl } = usePhotoIntake();
   const isDragging = useWindowFileDrop(openFile);
   useWindowFilePaste(openFile);
 
@@ -19,7 +19,7 @@ export function PhotoPicker() {
         isDragging={isDragging}
         onFile={openFile}
       />
-      <ExampleList onPick={openExample} />
+      <ExampleList onPick={(example) => openUrl(example.src, example.title)} />
     </>
   );
 }

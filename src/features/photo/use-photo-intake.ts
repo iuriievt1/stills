@@ -1,7 +1,6 @@
 import { useRouter } from "next/navigation";
 import { startTransition, useEffect, useRef, useState } from "react";
 
-import type { Example } from "@/content/examples";
 import { checkPhotoFile, type Photo, type PhotoProblem } from "@/domain/photo";
 import {
   loadPhotoFromFile,
@@ -61,9 +60,9 @@ export function usePhotoIntake() {
     setIntake({ status: "failed", problem: check.problem });
   }
 
-  function openExample(example: Example): void {
-    void open(example.title, () => loadPhotoFromUrl(example.src));
+  function openUrl(url: string, name: string): void {
+    void open(name, () => loadPhotoFromUrl(url));
   }
 
-  return { intake, openFile, openExample };
+  return { intake, openFile, openUrl };
 }
