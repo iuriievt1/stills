@@ -1,15 +1,11 @@
-import type { Sentence } from "@/domain/scene";
-import { findAllPhrases } from "@/lib/text";
+import type { Sentence, SentenceLabel } from "@/domain/scene";
+
+import { splitRuns, type SentenceRun } from "./sentence-runs";
 
 // The editor's DOM is the sentence's text either side of one element, the
 // camera slot. Phrases that name a scene label are wrapped in <mark>. Offsets
 // count the slot as one character, so the sentence's length is
 // before + 1 + after.
-
-export type SentenceLabel = {
-  phrase: string;
-  number: number;
-};
 
 export type DomPosition = {
   node: Node;
@@ -21,11 +17,6 @@ const FILLER = "​";
 const STRAY_WHITESPACE = /[\n\r\t ]/g;
 const TOKEN_CLASS = "sentence-token";
 
-type Run = {
-  text: string;
-  label: SentenceLabel | null;
-};
-
 function cleanText(text: string): string {
   return text.replaceAll(FILLER, "").replace(STRAY_WHITESPACE, " ");
 }
@@ -34,32 +25,11 @@ export function sentenceLength({ before, after }: Sentence): number {
   return before.length + 1 + after.length;
 }
 
-function splitRuns(text: string, labels: readonly SentenceLabel[]): Run[] {
-  const matches = labels
-    .flatMap((label) =>
-      findAllPhrases(text, label.phrase).map((range) => ({ range, label })),
-    )
-    .sort((a, b) => a.range.start - b.range.start || b.range.end - a.range.end);
-  const runs: Run[] = [];
-  let cursor = 0;
-  for (const { range, label } of matches) {
-    if (range.start < cursor) continue;
-    if (range.start > cursor) {
-      runs.push({ text: text.slice(cursor, range.start), label: null });
-    }
-    runs.push({ text: text.slice(range.start, range.end), label });
-    cursor = range.end;
-  }
-  if (cursor < text.length)
-    runs.push({ text: text.slice(cursor), label: null });
-  return runs;
-}
-
-function runsOf(text: string, labels: readonly SentenceLabel[]): Run[] {
+function runsOf(text: string, labels: readonly SentenceLabel[]): SentenceRun[] {
   return text ? splitRuns(text, labels) : [{ text: FILLER, label: null }];
 }
 
-function createNode(run: Run, activeLabel: string | null): Node {
+function createNode(run: SentenceRun, activeLabel: string | null): Node {
   if (!run.label) return document.createTextNode(run.text);
   const mark = document.createElement("mark");
   mark.className = TOKEN_CLASS;
@@ -88,7 +58,7 @@ export function renderSentence(
   );
 }
 
-function matchesRun(node: Node, run: Run): boolean {
+function matchesRun(node: Node, run: SentenceRun): boolean {
   if (!run.label) {
     return node instanceof Text && node.data === run.text;
   }

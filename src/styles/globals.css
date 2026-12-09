@@ -42,6 +42,9 @@
   &[data-active] {
     background-color: var(--color-accent-strong);
   }
+  &[data-muted] {
+    background-color: color-mix(in srgb, var(--color-ink) 5%, transparent);
+  }
 
   &::after {
     content: attr(data-number);
@@ -51,5 +54,8 @@
     font-size: var(--text-tiny);
     font-weight: 600;
     color: var(--color-accent);
+  }
+  &[data-muted]::after {
+    color: var(--color-ink-3);
   }
 }

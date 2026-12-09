@@ -36,7 +36,9 @@ import {
   type VideoFormatId,
   type VideoLength,
 } from "@/domain/video";
+import { focusTake, isUnfinished } from "@/domain/take";
 import { useCredits } from "@/features/credits/credits-provider";
+import { useTakes } from "@/features/takes/takes-provider";
 import { generation } from "@/infra/generation";
 import {
   formatAspectRatio,
@@ -47,15 +49,18 @@ import { findPhrase } from "@/lib/text";
 
 import { CameraChip } from "./camera-chip";
 import { CameraMotions } from "./camera-motions";
-import { GenerateButton } from "./generate-button";
+import { DevelopView } from "./develop-view";
 import { KeepStill } from "./keep-still";
+import { LaunchButton } from "./launch-button";
 import { MotionTimeline } from "./motion-timeline";
 import { PhotoStage } from "./photo-stage";
+import { QueueStrip } from "./queue-strip";
 import { RenderPills } from "./render-pills";
 import { RenderSettings } from "./render-settings";
 import { SceneAdditions } from "./scene-additions";
 import { SectionHeading } from "./section-heading";
 import { SentenceEditor, type SentenceEditorHandle } from "./sentence-editor";
+import { StudioLayout } from "./studio-layout";
 
 type Refusal = {
   prompt: string;
@@ -70,6 +75,8 @@ function sceneFocus(scene: Scene, photo: Photo, format: VideoFormatId) {
   );
 }
 
+type StudioView = "edit" | "develop";
+
 type StudioProps = {
   photo: Photo;
 };
@@ -77,8 +84,21 @@ type StudioProps = {
 export function Studio({ photo }: StudioProps) {
   const scene = findExampleScene(photo.url) ?? GENERIC_SCENE;
   const { balance } = useCredits();
+  const { takes, enqueue, cancel, dismiss } = useTakes();
   const editor = useRef<SentenceEditorHandle>(null);
+  const queueAnother = useRef<HTMLButtonElement>(null);
+  // Set while a take is being checked and queued, so it goes out once.
+  const isLaunching = useRef(false);
   const sentenceLabelId = useId();
+
+  // Back on a photo with takes still developing, the studio shows them.
+  const [view, setView] = useState<StudioView>(() =>
+    takes.some(
+      (take) => take.request.photo.url === photo.url && isUnfinished(take),
+    )
+      ? "develop"
+      : "edit",
+  );
 
   const [format, setFormat] = useState<VideoFormatId>(
     DEFAULT_VIDEO_SETTINGS.format,
@@ -99,6 +119,8 @@ export function Studio({ photo }: StudioProps) {
   const [kept, setKept] = useState<readonly string[]>(scene.keepStill.kept);
   const [activeLabel, setActiveLabel] = useState<string | null>(null);
   const [refusal, setRefusal] = useState<Refusal | null>(null);
+  // A take picked from the queue; otherwise the stage follows the queue.
+  const [pickedTakeId, setPickedTakeId] = useState<number | null>(null);
 
   const videoFormat = VIDEO_FORMATS[format];
   const crop = shotCrop(photo, videoFormat);
@@ -114,6 +136,9 @@ export function Studio({ photo }: StudioProps) {
     : null;
   const canAfford = estimate.credits <= balance;
   const shownRefusal = refusal?.prompt === prompt ? refusal : null;
+  const shownTake =
+    takes.find((take) => take.id === pickedTakeId) ?? focusTake(takes);
+  const isDeveloping = view === "develop" && shownTake !== undefined;
 
   function changeFormat(next: VideoFormatId): void {
     setFormat(next);
@@ -152,17 +177,68 @@ export function Studio({ photo }: StudioProps) {
     editor.current?.focus("end");
   }
 
-  // Checks the prompt before anything is charged.
+  // Checks the prompt before anything is charged, then queues the take.
   async function generate(): Promise<void> {
-    if (!canAfford) return;
-    const check = await generation.checkPrompt(prompt);
-    setRefusal(check.allowed ? null : { prompt, realPerson: check.realPerson });
+    if (!canAfford || isLaunching.current) return;
+    isLaunching.current = true;
+    try {
+      const check = await generation.checkPrompt(prompt);
+      if (!check.allowed) {
+        setRefusal({ prompt, realPerson: check.realPerson });
+        return;
+      }
+      setRefusal(null);
+      const isQueued = enqueue({
+        request: {
+          photo,
+          prompt,
+          keepStill: kept,
+          move,
+          format,
+          length,
+          speed,
+          quality,
+        },
+        sentence,
+        labels: pins.map(({ phrase, number }) => ({ phrase, number })),
+      });
+      if (!isQueued) return;
+      flushSync(() => {
+        setPickedTakeId(null);
+        setView("develop");
+      });
+      queueAnother.current?.focus();
+    } finally {
+      isLaunching.current = false;
+    }
+  }
+
+  function showTakes(): void {
+    flushSync(() => setView("develop"));
+    queueAnother.current?.focus();
+  }
+
+  function editNext(): void {
+    flushSync(() => {
+      setPickedTakeId(null);
+      setView("edit");
+    });
+    editor.current?.focus("end");
+  }
+
+  // A take that ends or goes takes its focused button with it: focus moves
+  // on to the panel's action, or to the sentence once no take is left.
+  function recoverFocus(): void {
+    if (queueAnother.current) queueAnother.current.focus();
+    else editor.current?.focus("end");
   }
 
   const handleShortcut = useEffectEvent((event: KeyboardEvent) => {
     if (event.key !== "Enter" || !(event.metaKey || event.ctrlKey)) return;
     event.preventDefault();
-    if (!event.repeat) void generate();
+    if (event.repeat) return;
+    if (isDeveloping) editNext();
+    else void generate();
   });
 
   useEffect(() => {
@@ -173,126 +249,164 @@ export function Studio({ photo }: StudioProps) {
     return () => controller.abort();
   }, []);
 
+  if (isDeveloping) {
+    return (
+      <DevelopView
+        take={shownTake}
+        takes={takes}
+        nextCredits={estimate.credits}
+        queueAnotherRef={queueAnother}
+        onShow={setPickedTakeId}
+        onCancel={cancel}
+        onDismiss={dismiss}
+        onFocusLost={recoverFocus}
+        onQueueAnother={editNext}
+      />
+    );
+  }
+
   return (
-    <main className="mx-auto flex w-full max-w-360 flex-col pb-28 lg:flex-row lg:items-stretch lg:gap-8 lg:px-10 lg:pt-10 lg:pb-10">
-      <div className="contents lg:block lg:min-w-0 lg:flex-1">
-        <PhotoStage
-          photo={photo}
-          format={videoFormat}
-          move={move}
-          pins={pins}
-          activeLabel={activeLabel}
-          onActiveLabelChange={setActiveLabel}
-          onAim={aim}
-          className="order-1 lg:order-none"
-        />
-        <CameraMotions
-          value={move.motion}
-          onChange={pickMotion}
-          className="order-3 mt-5 lg:order-none lg:mt-6"
-        />
-        <MotionTimeline
-          photo={photo}
-          format={videoFormat}
-          move={move}
-          length={length}
-          speed={speed}
-          onSpeedChange={setSpeed}
-          className="max-lg:hidden"
-        />
-      </div>
-
-      <aside className="contents lg:flex lg:w-112 lg:flex-none lg:flex-col lg:rounded-3xl lg:bg-surface lg:px-7 lg:py-6.5 lg:shadow-md">
-        <section className="order-2 px-5 pt-4.5 lg:order-none lg:p-0">
-          <div className="flex items-center justify-between">
-            <SectionHeading id={sentenceLabelId}>What happens</SectionHeading>
-            <button
-              type="button"
-              onClick={clear}
-              disabled={isSameSentence(sentence, BLANK_SENTENCE)}
-              className="text-note text-ink-3 hover:text-ink disabled:opacity-40 max-lg:hidden"
-            >
-              Clear
-            </button>
-          </div>
-          <SentenceEditor
-            ref={editor}
-            value={sentence}
-            labels={pins}
+    <StudioLayout
+      canvas={
+        <>
+          <PhotoStage
+            photo={photo}
+            format={videoFormat}
+            move={move}
+            pins={pins}
             activeLabel={activeLabel}
-            labelledBy={sentenceLabelId}
-            camera={<CameraChip move={move} onPick={pickMotion} />}
-            onChange={setSentence}
             onActiveLabelChange={setActiveLabel}
-            className="mt-2.5 lg:mt-3.5"
+            onAim={aim}
+            className="order-1 lg:order-none"
           />
-        </section>
+          <CameraMotions
+            value={move.motion}
+            onChange={pickMotion}
+            className="order-3 mt-5 lg:order-none lg:mt-6"
+          />
+          <MotionTimeline
+            photo={photo}
+            format={videoFormat}
+            move={move}
+            length={length}
+            speed={speed}
+            onSpeedChange={setSpeed}
+            className="max-lg:hidden"
+          />
+        </>
+      }
+      panel={
+        <>
+          <section className="order-2 px-5 pt-4.5 lg:order-none lg:p-0">
+            <div className="flex items-center justify-between">
+              <SectionHeading id={sentenceLabelId}>What happens</SectionHeading>
+              <button
+                type="button"
+                onClick={clear}
+                disabled={isSameSentence(sentence, BLANK_SENTENCE)}
+                className="text-note text-ink-3 hover:text-ink disabled:opacity-40 max-lg:hidden"
+              >
+                Clear
+              </button>
+            </div>
+            <SentenceEditor
+              ref={editor}
+              value={sentence}
+              labels={pins}
+              activeLabel={activeLabel}
+              labelledBy={sentenceLabelId}
+              camera={<CameraChip move={move} onPick={pickMotion} />}
+              onChange={setSentence}
+              onActiveLabelChange={setActiveLabel}
+              className="mt-2.5 lg:mt-3.5"
+            />
+          </section>
 
-        <SceneAdditions
-          title={scene.isPrepared ? "Add from your photo" : "Ideas to try"}
-          additions={scene.additions}
-          prompt={prompt}
-          onAdd={addToSentence}
-          className="order-4 mt-4 px-5 lg:order-none lg:mt-4.5 lg:px-0"
-        />
-        <KeepStill
-          kept={kept}
-          candidates={[...scene.keepStill.kept, ...scene.keepStill.suggested]}
-          onKeep={(item) => setKept([...kept, item])}
-          onRelease={(item) => setKept(kept.filter((other) => other !== item))}
-          className="mt-3.5 max-lg:hidden"
-        />
-        <div aria-hidden className="min-h-6 flex-1 max-lg:hidden" />
+          <SceneAdditions
+            title={scene.isPrepared ? "Add from your photo" : "Ideas to try"}
+            additions={scene.additions}
+            prompt={prompt}
+            onAdd={addToSentence}
+            className="order-4 mt-4 px-5 lg:order-none lg:mt-4.5 lg:px-0"
+          />
+          <KeepStill
+            kept={kept}
+            candidates={[...scene.keepStill.kept, ...scene.keepStill.suggested]}
+            onKeep={(item) => setKept([...kept, item])}
+            onRelease={(item) =>
+              setKept(kept.filter((other) => other !== item))
+            }
+            className="mt-3.5 max-lg:hidden"
+          />
+          <div aria-hidden className="min-h-6 flex-1 max-lg:hidden" />
 
-        <RenderSettings
-          length={length}
-          format={format}
-          quality={quality}
-          cropNote={cropNote}
-          onLengthChange={setLength}
-          onFormatChange={changeFormat}
-          onQualityChange={setQuality}
-          className="max-lg:hidden"
-        />
-        <RenderPills
-          length={length}
-          format={format}
-          quality={quality}
-          onLengthChange={setLength}
-          onFormatChange={changeFormat}
-          onQualityChange={setQuality}
-          className="order-5 mt-4.5 px-5 lg:hidden"
-        />
-
-        {(!canAfford || shownRefusal) && (
-          <div className="order-6 mt-4 px-5 lg:order-none lg:mt-3.5 lg:px-0">
-            {!canAfford ? (
-              <Notice icon={Coins} title="Not enough credits" variant="inline">
-                A {formatSeconds(length)}{" "}
-                {RENDER_QUALITIES[quality].label.toLowerCase()} costs{" "}
-                {formatCreditCount(estimate.credits)}. You have{" "}
-                {formatCreditCount(balance)}.
-              </Notice>
-            ) : (
-              shownRefusal && (
-                <ModerationNotice
-                  variant="inline"
-                  onEditPrompt={() => editPrompt(shownRefusal.realPerson)}
-                />
-              )
-            )}
-          </div>
-        )}
-
-        <div className="max-lg:fixed max-lg:inset-x-4 max-lg:bottom-4 max-lg:z-10 lg:mt-3.5">
-          <GenerateButton
+          <RenderSettings
+            length={length}
+            format={format}
             quality={quality}
-            estimate={estimate}
-            disabled={!canAfford}
-            onGenerate={() => void generate()}
+            cropNote={cropNote}
+            onLengthChange={setLength}
+            onFormatChange={changeFormat}
+            onQualityChange={setQuality}
+            className="max-lg:hidden"
           />
-        </div>
-      </aside>
-    </main>
+          <RenderPills
+            length={length}
+            format={format}
+            quality={quality}
+            onLengthChange={setLength}
+            onFormatChange={changeFormat}
+            onQualityChange={setQuality}
+            className="order-5 mt-4.5 px-5 lg:hidden"
+          />
+
+          {(shownTake || !canAfford || shownRefusal) && (
+            <div className="order-6 mt-4 flex flex-col gap-3 px-5 lg:order-none lg:mt-3.5 lg:px-0">
+              {shownTake && (
+                <QueueStrip
+                  take={shownTake}
+                  waiting={
+                    takes.filter(
+                      (take) =>
+                        take.status === "queued" && take.id !== shownTake.id,
+                    ).length
+                  }
+                  onShow={showTakes}
+                />
+              )}
+              {!canAfford ? (
+                <Notice
+                  icon={Coins}
+                  title="Not enough credits"
+                  variant="inline"
+                >
+                  A {formatSeconds(length)}{" "}
+                  {RENDER_QUALITIES[quality].label.toLowerCase()} costs{" "}
+                  {formatCreditCount(estimate.credits)}. You have{" "}
+                  {formatCreditCount(balance)}.
+                </Notice>
+              ) : (
+                shownRefusal && (
+                  <ModerationNotice
+                    variant="inline"
+                    onEditPrompt={() => editPrompt(shownRefusal.realPerson)}
+                  />
+                )
+              )}
+            </div>
+          )}
+        </>
+      }
+      action={
+        <LaunchButton
+          tone="solid"
+          label={`Generate ${RENDER_QUALITIES[quality].label.toLowerCase()}`}
+          credits={estimate.credits}
+          seconds={estimate.seconds}
+          disabled={!canAfford}
+          onClick={() => void generate()}
+        />
+      }
+    />
   );
 }

@@ -24,7 +24,21 @@ export function loadPhotoFromUrl(url: string): Promise<Photo> {
   return decodePhoto(url, url.slice(url.lastIndexOf("/") + 1));
 }
 
+// How many holders each photo has. A photo's file is let go once nothing
+// holds it: neither the studio nor a take.
+const holders = new Map<string, number>();
+
+export function holdPhoto(photo: Photo): void {
+  holders.set(photo.url, (holders.get(photo.url) ?? 0) + 1);
+}
+
 export function releasePhoto(photo: Photo): void {
+  const left = (holders.get(photo.url) ?? 0) - 1;
+  if (left > 0) {
+    holders.set(photo.url, left);
+    return;
+  }
+  holders.delete(photo.url);
   if (photo.url.startsWith("blob:")) URL.revokeObjectURL(photo.url);
 }
 

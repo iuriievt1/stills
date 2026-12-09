@@ -147,6 +147,11 @@ function describeDrift(move: CameraMove): string {
   return directions.length > 0 ? `drifting ${directions.join(" and ")}` : "";
 }
 
+// How much the shot is enlarged at the move's closest frame.
+export function closestZoom({ start, end }: CameraMove): number {
+  return 1 / Math.min(start.size, end.size);
+}
+
 export function moveLabel(move: CameraMove): string {
   return move.motion ? MOTIONS[move.motion].label : CUSTOM_LABEL;
 }

@@ -19,11 +19,32 @@ export type VideoLength = (typeof VIDEO_LENGTHS)[number];
 
 export type MotionSpeedId = "gentle" | "even" | "fast";
 
-export const MOTION_SPEEDS: readonly { id: MotionSpeedId; label: string }[] = [
-  { id: "gentle", label: "Gentle" },
-  { id: "even", label: "Even" },
-  { id: "fast", label: "Fast" },
-];
+type MotionSpeed = {
+  id: MotionSpeedId;
+  label: string;
+  // How far along its path the camera is at a moment of the clip, both from
+  // 0 to 1.
+  ease: (moment: number) => number;
+};
+
+const SPEEDS: Record<MotionSpeedId, MotionSpeed> = {
+  // Eases in and out.
+  gentle: {
+    id: "gentle",
+    label: "Gentle",
+    ease: (moment) => (1 - Math.cos(Math.PI * moment)) / 2,
+  },
+  // Keeps one pace.
+  even: { id: "even", label: "Even", ease: (moment) => moment },
+  // Covers most of the path early, then settles.
+  fast: { id: "fast", label: "Fast", ease: (moment) => 1 - (1 - moment) ** 3 },
+};
+
+export const MOTION_SPEEDS: readonly MotionSpeed[] = Object.values(SPEEDS);
+
+export function easeMotion(speed: MotionSpeedId, moment: number): number {
+  return SPEEDS[speed].ease(moment);
+}
 
 export type RenderQualityId = "draft" | "final";
 

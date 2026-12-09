@@ -11,7 +11,11 @@ import {
   type Ref,
 } from "react";
 
-import { isSameSentence, type Sentence } from "@/domain/scene";
+import {
+  isSameSentence,
+  type Sentence,
+  type SentenceLabel,
+} from "@/domain/scene";
 import { cx } from "@/lib/cx";
 import type { TextRange } from "@/lib/text";
 
@@ -23,7 +27,6 @@ import {
   readSentence,
   renderSentence,
   sentenceLength,
-  type SentenceLabel,
 } from "./sentence-dom";
 
 export type SentenceEditorHandle = {

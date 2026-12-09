@@ -5,6 +5,7 @@ import { AppHeader } from "@/components/app-header";
 import { ACCOUNT } from "@/content/account";
 import { CreditsProvider } from "@/features/credits/credits-provider";
 import { PhotoProvider } from "@/features/photo/photo-provider";
+import { TakesProvider } from "@/features/takes/takes-provider";
 import { fontVariables } from "@/styles/fonts";
 import "@/styles/globals.css";
 
@@ -19,10 +20,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="bg-canvas font-sans text-body text-ink antialiased">
         <LucideProvider size={16} strokeWidth={1.75}>
           <CreditsProvider initialBalance={ACCOUNT.credits}>
-            <PhotoProvider>
-              <AppHeader />
-              {children}
-            </PhotoProvider>
+            <TakesProvider>
+              <PhotoProvider>
+                <AppHeader />
+                {children}
+              </PhotoProvider>
+            </TakesProvider>
           </CreditsProvider>
         </LucideProvider>
       </body>

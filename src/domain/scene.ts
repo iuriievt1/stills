@@ -9,6 +9,12 @@ export type Sentence = {
   after: string;
 };
 
+// A label as the sentence marks it: its phrase and its number on the photo.
+export type SentenceLabel = {
+  phrase: string;
+  number: number;
+};
+
 export type SceneLabel = {
   phrase: string;
   // Where it is, in fractions of the photo.

@@ -24,7 +24,7 @@ export const FRAME_CORNERS: readonly FrameCorner[] = [
 ];
 
 export const FULL_FRAME: Frame = { x: 0, y: 0, size: 1 };
-const MIN_FRAME_SIZE = 0.25;
+export const MIN_FRAME_SIZE = 0.25;
 
 const SAME_FRAME_TOLERANCE = 1e-6;
 

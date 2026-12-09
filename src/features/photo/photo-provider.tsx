@@ -3,7 +3,7 @@
 import { createContext, use, useEffect, useState, type ReactNode } from "react";
 
 import type { Photo } from "@/domain/photo";
-import { releasePhoto } from "@/infra/photo-loader";
+import { holdPhoto, releasePhoto } from "@/infra/photo-loader";
 
 type PhotoContextValue = {
   photo: Photo | null;
@@ -17,6 +17,7 @@ export function PhotoProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!photo) return;
+    holdPhoto(photo);
     return () => releasePhoto(photo);
   }, [photo]);
 

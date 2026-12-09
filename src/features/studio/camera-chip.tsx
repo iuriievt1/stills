@@ -27,7 +27,8 @@ function miniRect({ x, y, size }: Frame) {
 
 type CameraChipProps = {
   move: CameraMove;
-  onPick: (motion: CameraMotionId) => void;
+  // Without it the chip only shows the move.
+  onPick?: (motion: CameraMotionId) => void;
 };
 
 export function CameraChip({ move, onPick }: CameraChipProps) {
@@ -35,7 +36,7 @@ export function CameraChip({ move, onPick }: CameraChipProps) {
 
   function handleChange(event: ChangeEvent<HTMLSelectElement>): void {
     const { value } = event.currentTarget;
-    if (isCameraMotionId(value)) onPick(value);
+    if (isCameraMotionId(value)) onPick?.(value);
   }
 
   return (
@@ -55,24 +56,28 @@ export function CameraChip({ move, onPick }: CameraChipProps) {
         />
       </svg>
       {phrase}
-      <ChevronDown aria-hidden size={13} className="text-white/60" />
-      <select
-        aria-label="Camera move"
-        value={move.motion ?? CUSTOM_VALUE}
-        onChange={handleChange}
-        className="absolute inset-0 cursor-pointer opacity-0"
-      >
-        {CAMERA_MOTIONS.map((motion) => (
-          <option key={motion.id} value={motion.id}>
-            {motion.phrase}
-          </option>
-        ))}
-        {!move.motion && (
-          <option value={CUSTOM_VALUE} hidden>
-            {phrase}
-          </option>
-        )}
-      </select>
+      {onPick && (
+        <>
+          <ChevronDown aria-hidden size={13} className="text-white/60" />
+          <select
+            aria-label="Camera move"
+            value={move.motion ?? CUSTOM_VALUE}
+            onChange={handleChange}
+            className="absolute inset-0 cursor-pointer opacity-0"
+          >
+            {CAMERA_MOTIONS.map((motion) => (
+              <option key={motion.id} value={motion.id}>
+                {motion.phrase}
+              </option>
+            ))}
+            {!move.motion && (
+              <option value={CUSTOM_VALUE} hidden>
+                {phrase}
+              </option>
+            )}
+          </select>
+        </>
+      )}
     </span>
   );
 }
