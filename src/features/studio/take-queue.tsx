@@ -11,7 +11,12 @@ import {
 import { RENDER_QUALITIES, VIDEO_FORMATS } from "@/domain/video";
 import { cx } from "@/lib/cx";
 import { handOffFocus } from "@/lib/focus";
-import { formatPercent, formatSeconds, formatWait } from "@/lib/format";
+import {
+  formatCount,
+  formatPercent,
+  formatSeconds,
+  formatWait,
+} from "@/lib/format";
 
 import { FrameImage } from "./frame-image";
 import { percent } from "./percent";
@@ -115,7 +120,7 @@ export function TakeQueue({
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-medium group-hover:underline">
-                    Take {take.number} · {moveLabel(move)}
+                    Take {formatCount(take.number)} · {moveLabel(move)}
                   </span>
                   <span
                     className={cx(
@@ -150,7 +155,7 @@ export function TakeQueue({
                     };
                   }}
                   type="button"
-                  aria-label={`${isFailed ? "Dismiss" : "Cancel"} take ${take.number}`}
+                  aria-label={`${isFailed ? "Dismiss" : "Cancel"} take ${formatCount(take.number)}`}
                   onClick={() => remove(take)}
                   className="grid size-7.5 flex-none place-items-center rounded-lg text-ink-3 hover:bg-ink/5 hover:text-ink"
                 >

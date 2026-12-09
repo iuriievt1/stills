@@ -14,7 +14,7 @@ import { renderEstimate } from "@/domain/video";
 import { useCredits } from "@/features/credits/credits-provider";
 import { generation } from "@/infra/generation";
 import { holdPhoto, releasePhoto } from "@/infra/photo-loader";
-import { formatCreditCount, formatPercent } from "@/lib/format";
+import { formatCount, formatCreditCount, formatPercent } from "@/lib/format";
 
 type TakeDraft = Pick<Take, "request" | "sentence" | "labels">;
 
@@ -72,7 +72,7 @@ export function TakesProvider({ children }: { children: ReactNode }) {
     const controller = new AbortController();
     running.current = { id: take.id, controller };
     patch(take.id, { status: "developing" });
-    setAnnouncement(`Take ${take.number} started.`);
+    setAnnouncement(`Take ${formatCount(take.number)} started.`);
     let announced = 0;
 
     try {
@@ -84,18 +84,20 @@ export function TakesProvider({ children }: { children: ReactNode }) {
           const step = Math.floor(progress / ANNOUNCED_STEP) * ANNOUNCED_STEP;
           if (step > announced && progress < 1) {
             announced = step;
-            setAnnouncement(`Take ${take.number}: ${formatPercent(step)}.`);
+            setAnnouncement(
+              `Take ${formatCount(take.number)}: ${formatPercent(step)}.`,
+            );
           }
         },
       );
       patch(take.id, { status: "done", progress: 1 });
-      setAnnouncement(`Take ${take.number} is done.`);
+      setAnnouncement(`Take ${formatCount(take.number)} is done.`);
     } catch {
       if (!controller.signal.aborted) {
         refund(take.credits);
         patch(take.id, { status: "failed" });
         setAnnouncement(
-          `Take ${take.number} didn't come through. ${formatCreditCount(take.credits)} returned.`,
+          `Take ${formatCount(take.number)} didn't come through. ${formatCreditCount(take.credits)} returned.`,
         );
       }
     } finally {
@@ -128,7 +130,7 @@ export function TakesProvider({ children }: { children: ReactNode }) {
     };
     holdPhoto(take.request.photo);
     commit([...ledger.current, take]);
-    setAnnouncement(`Take ${take.number} queued.`);
+    setAnnouncement(`Take ${formatCount(take.number)} queued.`);
     startNext();
     return true;
   }
@@ -140,7 +142,7 @@ export function TakesProvider({ children }: { children: ReactNode }) {
     remove(take);
     refund(take.credits);
     setAnnouncement(
-      `Take ${take.number} cancelled. ${formatCreditCount(take.credits)} returned.`,
+      `Take ${formatCount(take.number)} cancelled. ${formatCreditCount(take.credits)} returned.`,
     );
   }
 

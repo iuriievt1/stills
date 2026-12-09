@@ -7,7 +7,7 @@ import { frameAt, isUnfinished, secondsLeft, type Take } from "@/domain/take";
 import { VIDEO_FORMATS } from "@/domain/video";
 import { cx } from "@/lib/cx";
 import { handOffFocus } from "@/lib/focus";
-import { formatPercent, formatWait } from "@/lib/format";
+import { formatCount, formatPercent, formatWait } from "@/lib/format";
 
 import { FrameImage } from "./frame-image";
 import { percent } from "./percent";
@@ -63,7 +63,7 @@ export function TakePreview({
           photo={photo}
           frame={frameAt(move, speed, take.progress)}
           sizes={stageSizes(closestZoom(move))}
-          alt={`Preview of take ${take.number}`}
+          alt={`Preview of take ${formatCount(take.number)}`}
           loading="eager"
           className={cx(
             "motion-safe:transition-all motion-safe:duration-100 motion-safe:ease-linear",
@@ -85,7 +85,7 @@ export function TakePreview({
               button ? () => handOffFocus(button, onFocusLost) : undefined
             }
             type="button"
-            aria-label={`Cancel take ${take.number}`}
+            aria-label={`Cancel take ${formatCount(take.number)}`}
             onClick={() => onCancel(take.id)}
             className="rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
@@ -97,12 +97,12 @@ export function TakePreview({
         )}
       </div>
       <Glass className="absolute bottom-3.5 left-3.5">
-        Take {take.number} {takeState(take)}
+        Take {formatCount(take.number)} {takeState(take)}
       </Glass>
       {isUnfinished(take) && (
         <div
           role="progressbar"
-          aria-label={`Take ${take.number}`}
+          aria-label={`Take ${formatCount(take.number)}`}
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={Math.floor(take.progress * 100)}

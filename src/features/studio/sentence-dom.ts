@@ -1,4 +1,5 @@
 import type { Sentence, SentenceLabel } from "@/domain/scene";
+import { formatCount } from "@/lib/format";
 
 import { splitRuns, type SentenceRun } from "./sentence-runs";
 
@@ -34,7 +35,7 @@ function createNode(run: SentenceRun, activeLabel: string | null): Node {
   const mark = document.createElement("mark");
   mark.className = TOKEN_CLASS;
   mark.dataset.label = run.label.phrase;
-  mark.dataset.number = String(run.label.number);
+  mark.dataset.number = formatCount(run.label.number);
   mark.toggleAttribute("data-active", run.label.phrase === activeLabel);
   mark.textContent = run.text;
   return mark;

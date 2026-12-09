@@ -1,6 +1,7 @@
 import type { Point } from "@/domain/camera";
 import { isInShot } from "@/domain/video";
 import { cx } from "@/lib/cx";
+import { formatCount } from "@/lib/format";
 
 import { percent } from "./percent";
 
@@ -50,7 +51,7 @@ export function ScenePins({
                 : "bg-white text-ink ring-white/22",
             )}
           >
-            {pin.number}
+            {formatCount(pin.number)}
           </b>
           <span
             className={cx(

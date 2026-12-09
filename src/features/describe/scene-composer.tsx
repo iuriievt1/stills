@@ -5,6 +5,7 @@ import { flushSync } from "react-dom";
 
 import { STILLS_PER_BATCH } from "@/domain/generation";
 import { usePhotoIntake } from "@/features/photo/use-photo-intake";
+import { formatCount } from "@/lib/format";
 import { appendClause, findPhrase } from "@/lib/text";
 
 import { SceneForm } from "./scene-form";
@@ -45,8 +46,10 @@ export function SceneComposer() {
         onSubmit={() => void make(prompt)}
       />
       <p aria-live="polite" className="sr-only">
-        {batch.status === "making" && `Making ${STILLS_PER_BATCH} stills…`}
-        {batch.status === "ready" && `${STILLS_PER_BATCH} stills are ready.`}
+        {batch.status === "making" &&
+          `Making ${formatCount(STILLS_PER_BATCH)} stills…`}
+        {batch.status === "ready" &&
+          `${formatCount(STILLS_PER_BATCH)} stills are ready.`}
       </p>
       <StillBatchView
         batch={batch}

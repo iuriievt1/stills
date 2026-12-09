@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useEffect, useId, useRef } from "react";
 
 import { closestZoom, moveLabel } from "@/domain/camera-motion";
 import {
@@ -11,7 +11,8 @@ import {
 } from "@/domain/take";
 import { RENDER_QUALITIES, VIDEO_FORMATS } from "@/domain/video";
 import { cx } from "@/lib/cx";
-import { formatSeconds, formatTimecode } from "@/lib/format";
+import { formatCount, formatSeconds, formatTimecode } from "@/lib/format";
+import { revealInStrip } from "@/lib/scroll";
 
 import { FrameImage } from "./frame-image";
 import { SectionHeading } from "./section-heading";
@@ -28,11 +29,20 @@ type TakeFramesProps = {
 // Frames of the take at even moments, filled in as rendering passes them.
 export function TakeFrames({ take, className }: TakeFramesProps) {
   const headingId = useId();
+  const listRef = useRef<HTMLOListElement>(null);
   const { photo, move, speed, format, length, quality } = take.request;
   const ready = readyFrames(take);
   const isDone = take.status === "done";
   const next = isUnfinished(take) ? ready : null;
   const sizes = fixedSizes(FRAME_WIDTH_PX, closestZoom(move));
+
+  // On a phone the frames are a strip wider than the screen: it follows the
+  // latest ready one.
+  useEffect(() => {
+    const list = listRef.current;
+    const latest = list?.children[ready - 1];
+    if (list && latest) revealInStrip(list, latest);
+  }, [take.id, ready]);
 
   return (
     <section aria-labelledby={headingId} className={className}>
@@ -44,7 +54,7 @@ export function TakeFrames({ take, className }: TakeFramesProps) {
             <>
               Frames so far{" "}
               <span className="font-normal text-ink-3">
-                · {ready} of {TAKE_FRAME_COUNT}
+                · {formatCount(ready)} of {formatCount(TAKE_FRAME_COUNT)}
               </span>
             </>
           )}
@@ -54,7 +64,10 @@ export function TakeFrames({ take, className }: TakeFramesProps) {
           {RENDER_QUALITIES[quality].label}
         </SectionHeading>
       </div>
-      <ol className="mt-3 flex gap-2.5 overflow-x-auto px-5 py-1 lg:grid lg:grid-cols-8 lg:overflow-visible lg:px-0">
+      <ol
+        ref={listRef}
+        className="mt-3 flex gap-2.5 overflow-x-auto px-5 py-1 lg:grid lg:grid-cols-8 lg:overflow-visible lg:px-0"
+      >
         {FRAME_MOMENTS.map((moment, index) => {
           const timecode = formatTimecode(moment * length);
           const isReady = index < ready;

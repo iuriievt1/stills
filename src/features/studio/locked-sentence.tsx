@@ -3,6 +3,7 @@ import { Fragment } from "react";
 import type { CameraMove } from "@/domain/camera-motion";
 import type { Sentence, SentenceLabel } from "@/domain/scene";
 import { cx } from "@/lib/cx";
+import { formatCount } from "@/lib/format";
 
 import { CameraChip } from "./camera-chip";
 import { splitRuns } from "./sentence-runs";
@@ -48,7 +49,7 @@ function SentenceText({ text, labels }: SentenceTextProps) {
       {run.label ? (
         <mark
           data-muted
-          data-number={run.label.number}
+          data-number={formatCount(run.label.number)}
           className="sentence-token"
         >
           {run.text}

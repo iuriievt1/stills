@@ -4,6 +4,8 @@ const NO_BREAK_SPACE = " ";
 const SECONDS_PER_MINUTE = 60;
 
 const integerFormat = new Intl.NumberFormat("en-US");
+// Pixel sizes and ratios read as plain figures: "4032 × 3024", not "4,032".
+const figureFormat = new Intl.NumberFormat("en-US", { useGrouping: false });
 const decimalFormat = new Intl.NumberFormat("en-US", {
   maximumFractionDigits: 1,
 });
@@ -24,11 +26,8 @@ const alternativesFormat = new Intl.ListFormat("en-GB", {
   type: "disjunction",
 });
 
-export function formatCredits(credits: number): string {
-  return integerFormat
-    .formatToParts(credits)
-    .map((part) => (part.type === "group" ? NO_BREAK_SPACE : part.value))
-    .join("");
+export function formatCount(count: number): string {
+  return integerFormat.format(count);
 }
 
 export function creditUnit(credits: number): string {
@@ -36,7 +35,7 @@ export function creditUnit(credits: number): string {
 }
 
 export function formatCreditCount(credits: number): string {
-  return `${formatCredits(credits)} ${creditUnit(credits)}`;
+  return `${formatCount(credits)} ${creditUnit(credits)}`;
 }
 
 export function formatMegabytes(bytes: number): string {
@@ -61,7 +60,7 @@ export function formatFactor(factor: number): string {
 
 export function formatSeconds(seconds: number): string {
   return seconds < SECONDS_PER_MINUTE
-    ? `${seconds}${NO_BREAK_SPACE}s`
+    ? `${decimalFormat.format(seconds)}${NO_BREAK_SPACE}s`
     : `${decimalFormat.format(seconds / SECONDS_PER_MINUTE)}${NO_BREAK_SPACE}min`;
 }
 
@@ -85,7 +84,7 @@ export function formatPercent(fraction: number): string {
 }
 
 export function formatDimensions(width: number, height: number): string {
-  return `${width} × ${height}`;
+  return `${figureFormat.format(width)} × ${figureFormat.format(height)}`;
 }
 
 const COMMON_RATIOS: readonly (readonly [number, number])[] = [
@@ -113,5 +112,6 @@ export function formatAspectRatio(width: number, height: number): string {
   if (Math.abs(long / short - ratio) / ratio > RATIO_TOLERANCE) {
     return `${ratioFormat.format(width / height)}:1`;
   }
-  return isLandscape ? `${long}:${short}` : `${short}:${long}`;
+  const [first, second] = isLandscape ? [long, short] : [short, long];
+  return `${figureFormat.format(first)}:${figureFormat.format(second)}`;
 }

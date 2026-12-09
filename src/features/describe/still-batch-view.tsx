@@ -9,7 +9,7 @@ import {
 } from "@/domain/generation";
 import { useCredits } from "@/features/credits/credits-provider";
 import type { PhotoIntake } from "@/features/photo/use-photo-intake";
-import { formatCreditCount } from "@/lib/format";
+import { formatCount, formatCreditCount } from "@/lib/format";
 
 import { STILL_GRID } from "./still-grid";
 import { StillPicker } from "./still-picker";
@@ -39,7 +39,7 @@ export function StillBatchView({
       return (
         <div className="mt-7.5 text-left">
           <p className="mb-3 text-note text-ink-3">
-            Making {STILLS_PER_BATCH} stills…
+            Making {formatCount(STILLS_PER_BATCH)} stills…
           </p>
           <ul aria-hidden className={STILL_GRID}>
             {Array.from({ length: STILLS_PER_BATCH }, (_, index) => (
@@ -71,7 +71,7 @@ export function StillBatchView({
       return (
         <div className="mt-7.5">
           <Notice icon={Coins} title="Not enough credits">
-            {STILLS_PER_BATCH} stills cost{" "}
+            {formatCount(STILLS_PER_BATCH)} stills cost{" "}
             {formatCreditCount(STILLS_BATCH_PRICE)}. You have{" "}
             {formatCreditCount(balance)}.
           </Notice>

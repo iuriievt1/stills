@@ -3,7 +3,7 @@ import type { Ref } from "react";
 import { Kbd } from "@/components/kbd";
 import { useShortcutLabel } from "@/hooks/use-shortcut-label";
 import { cx } from "@/lib/cx";
-import { creditUnit, formatCredits, formatSeconds } from "@/lib/format";
+import { creditUnit, formatCount, formatSeconds } from "@/lib/format";
 
 type LaunchButtonProps = {
   tone: "solid" | "outline";
@@ -62,7 +62,7 @@ export function LaunchButton({
         )}
       >
         <span>
-          <span className="font-mono">{formatCredits(credits)}</span>{" "}
+          <span className="font-mono">{formatCount(credits)}</span>{" "}
           {creditUnit(credits)}
           {seconds !== undefined && ` · ~${formatSeconds(seconds)}`}
         </span>
