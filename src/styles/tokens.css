@@ -2,6 +2,8 @@
   --color-*: initial;
   --color-canvas: #f4f2ee;
   --color-surface: #ffffff;
+  --color-white: #ffffff;
+  --color-stone: #e4e0d8;
   --color-ink: #141413;
   --color-ink-2: #5e5d59;
   --color-ink-3: #9a9893;
@@ -26,9 +28,34 @@
   --shadow-lg:
     0 2px 4px color-mix(in srgb, var(--color-ink) 4%, transparent),
     0 30px 70px color-mix(in srgb, var(--color-ink) 13%, transparent);
+  --shadow-print: 0 10px 24px
+    color-mix(in srgb, var(--color-ink) 16%, transparent);
 
+  --border-width-stroke: 1.5px;
+
+  --radius-kbd: 0.3125rem;
+  --radius-thumb: 0.875rem;
+  --radius-stage: 1.375rem;
+  --radius-drop: 1.875rem;
+
+  --text-*: initial;
+  --text-kbd: 0.6875rem;
+  --text-meta: 0.75rem;
+  --text-eyebrow: 0.75rem;
+  --text-eyebrow--letter-spacing: 0.12em;
+  --text-note: 0.8125rem;
+  --text-caption: 0.84375rem;
   --text-body: 0.875rem;
   --text-body--line-height: 1.45;
+  --text-lede: 1.0625rem;
+  --text-title: 1.25rem;
+  --text-title--letter-spacing: -0.01em;
+  --text-wordmark: 1.875rem;
+  --text-wordmark--line-height: 1;
+  --text-wordmark--letter-spacing: -0.01em;
+  --text-display: 4.75rem;
+  --text-display--line-height: 1;
+  --text-display--letter-spacing: -0.025em;
 }
 
 @theme inline {

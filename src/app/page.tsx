@@ -1,3 +1,5 @@
-export default function HomePage() {
-  return <main />;
+import { StartScreen } from "@/features/start/start-screen";
+
+export default function StartPage() {
+  return <StartScreen />;
 }
