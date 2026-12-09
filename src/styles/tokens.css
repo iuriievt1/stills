@@ -1,0 +1,38 @@
+@theme {
+  --color-*: initial;
+  --color-canvas: #f4f2ee;
+  --color-surface: #ffffff;
+  --color-ink: #141413;
+  --color-ink-2: #5e5d59;
+  --color-ink-3: #9a9893;
+  --color-line: color-mix(in srgb, var(--color-ink) 8%, transparent);
+  --color-line-2: color-mix(in srgb, var(--color-ink) 16%, transparent);
+  --color-glass: color-mix(in srgb, var(--color-ink) 46%, transparent);
+  --color-accent: #ff4f1f;
+  --color-accent-soft: color-mix(in srgb, var(--color-accent) 13%, transparent);
+  --color-accent-strong: color-mix(
+    in srgb,
+    var(--color-accent) 26%,
+    transparent
+  );
+
+  --shadow-*: initial;
+  --shadow-sm:
+    0 1px 2px color-mix(in srgb, var(--color-ink) 6%, transparent),
+    0 2px 6px color-mix(in srgb, var(--color-ink) 4%, transparent);
+  --shadow-md:
+    0 1px 2px color-mix(in srgb, var(--color-ink) 4%, transparent),
+    0 10px 30px color-mix(in srgb, var(--color-ink) 7%, transparent);
+  --shadow-lg:
+    0 2px 4px color-mix(in srgb, var(--color-ink) 4%, transparent),
+    0 30px 70px color-mix(in srgb, var(--color-ink) 13%, transparent);
+
+  --text-body: 0.875rem;
+  --text-body--line-height: 1.45;
+}
+
+@theme inline {
+  --font-sans: var(--font-geist), sans-serif;
+  --font-serif: var(--font-instrument-serif), serif;
+  --font-mono: var(--font-geist-mono), monospace;
+}
