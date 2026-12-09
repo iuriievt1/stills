@@ -25,6 +25,7 @@ export function PhotoFan() {
             alt=""
             fill
             sizes="104px"
+            loading="eager"
             className="object-cover"
           />
         </span>

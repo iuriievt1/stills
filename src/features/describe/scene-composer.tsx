@@ -5,7 +5,7 @@ import { flushSync } from "react-dom";
 
 import { STILLS_PER_BATCH } from "@/domain/generation";
 import { usePhotoIntake } from "@/features/photo/use-photo-intake";
-import { appendPhrase, findPhrase } from "@/lib/text";
+import { appendClause, findPhrase } from "@/lib/text";
 
 import { SceneForm } from "./scene-form";
 import { StillBatchView } from "./still-batch-view";
@@ -18,7 +18,7 @@ export function SceneComposer() {
   const { intake, openUrl } = usePhotoIntake();
 
   function addHint(hint: string): void {
-    const next = appendPhrase(prompt, hint);
+    const next = prompt.trim() ? appendClause(prompt, hint) : hint;
     flushSync(() => setPrompt(next));
     const field = promptField.current;
     if (!field) return;

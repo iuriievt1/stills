@@ -17,6 +17,8 @@
     var(--color-accent) 26%,
     transparent
   );
+  --color-backdrop: #1c1d22;
+  --color-scrim: color-mix(in srgb, #0c0c10 42%, transparent);
   --color-skeleton: #e9e6e0;
   --color-skeleton-highlight: #f5f3ef;
 
@@ -32,24 +34,41 @@
     0 30px 70px color-mix(in srgb, var(--color-ink) 13%, transparent);
   --shadow-print: 0 10px 24px
     color-mix(in srgb, var(--color-ink) 16%, transparent);
+  --shadow-action: 0 10px 24px
+    color-mix(in srgb, var(--color-ink) 22%, transparent);
+  --shadow-handle: 0 1px 4px rgb(0 0 0 / 0.3);
+  --shadow-tag: 0 2px 8px rgb(0 0 0 / 0.2);
+  --shadow-scrim: 0 0 0 100vmax var(--color-scrim);
 
   --border-width-stroke: 1.5px;
 
+  --radius-handle: 0.1875rem;
   --radius-kbd: 0.3125rem;
+  --radius-token: 0.3125rem;
+  --radius-segment-item: 0.4375rem;
+  --radius-mini: 0.5625rem;
+  --radius-segment: 0.625rem;
   --radius-button: 0.8125rem;
   --radius-thumb: 0.875rem;
+  --radius-stage-sm: 1.125rem;
   --radius-stage: 1.375rem;
   --radius-drop: 1.875rem;
 
   --text-*: initial;
+  --text-tiny: 0.65625rem;
   --text-kbd: 0.6875rem;
+  --text-tag: 0.6875rem;
+  --text-label: 0.71875rem;
   --text-meta: 0.75rem;
   --text-eyebrow: 0.75rem;
   --text-eyebrow--letter-spacing: 0.12em;
+  --text-small: 0.78125rem;
   --text-note: 0.8125rem;
   --text-caption: 0.84375rem;
   --text-body: 0.875rem;
   --text-body--line-height: 1.45;
+  --text-action: 1rem;
+  --text-action--letter-spacing: -0.01em;
   --text-lede: 1.0625rem;
   --text-title: 1.25rem;
   --text-title--letter-spacing: -0.01em;

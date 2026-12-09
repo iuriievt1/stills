@@ -39,6 +39,7 @@ export function ExampleList({ onPick }: ExampleListProps) {
                   alt=""
                   fill
                   sizes="178px"
+                  loading="eager"
                   className="object-cover"
                 />
               </span>

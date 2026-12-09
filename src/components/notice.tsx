@@ -4,11 +4,34 @@ import type { ReactNode } from "react";
 type NoticeProps = {
   icon: LucideIcon;
   title: string;
+  variant?: "card" | "inline";
   children: ReactNode;
   action?: ReactNode;
 };
 
-export function Notice({ icon: Icon, title, children, action }: NoticeProps) {
+export function Notice({
+  icon: Icon,
+  title,
+  variant = "card",
+  children,
+  action,
+}: NoticeProps) {
+  if (variant === "inline") {
+    return (
+      <div
+        role="alert"
+        className="flex gap-2.5 rounded-xl bg-ink/4 px-3.5 py-3 text-left text-caption text-ink-2"
+      >
+        <Icon aria-hidden className="mt-0.5 flex-none text-accent" />
+        <div>
+          <p className="font-medium text-accent">{title}</p>
+          <p className="mt-0.5">{children}</p>
+          {action && <div className="mt-2">{action}</div>}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div
       role="alert"

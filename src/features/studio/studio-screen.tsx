@@ -1,27 +1,22 @@
 "use client";
 
-import Image from "next/image";
-import { redirect } from "next/navigation";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 
 import { usePhoto } from "@/features/photo/photo-provider";
 import { routes } from "@/lib/routes";
 
+import { Studio } from "./studio";
+
+// The photo lives in the browser, so the way back to the start is taken there
+// too: the server never has a photo to render the studio with.
 export function StudioScreen() {
   const { photo } = usePhoto();
-  if (!photo) redirect(routes.start);
+  const router = useRouter();
 
-  return (
-    <main className="px-10 pt-10">
-      <div className="relative h-123.75 w-220 overflow-hidden rounded-stage shadow-lg">
-        <Image
-          key={photo.url}
-          src={photo.url}
-          alt={photo.name}
-          fill
-          sizes="880px"
-          className="object-cover"
-        />
-      </div>
-    </main>
-  );
+  useEffect(() => {
+    if (!photo) router.replace(routes.start);
+  }, [photo, router]);
+
+  return photo ? <Studio key={photo.url} photo={photo} /> : null;
 }

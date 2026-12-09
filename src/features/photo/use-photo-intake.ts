@@ -1,4 +1,4 @@
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { startTransition, useEffect, useRef, useState } from "react";
 
 import { checkPhotoFile, type Photo, type PhotoProblem } from "@/domain/photo";
@@ -18,6 +18,7 @@ export type PhotoIntake =
 
 export function usePhotoIntake() {
   const router = useRouter();
+  const pathname = usePathname();
   const { setPhoto } = usePhoto();
   const [intake, setIntake] = useState<PhotoIntake>({ status: "idle" });
   const latestAttempt = useRef(0);
@@ -41,7 +42,7 @@ export function usePhotoIntake() {
       startTransition(() => {
         setPhoto(photo);
         setIntake({ status: "idle" });
-        router.push(routes.studio);
+        if (pathname !== routes.studio) router.push(routes.studio);
       });
     } catch {
       if (attempt === latestAttempt.current) {

@@ -1,22 +1,15 @@
-import { useRef, type ChangeEvent } from "react";
+import { useRef } from "react";
 
 import { Kbd } from "@/components/kbd";
-import {
-  PHOTO_FORMATS,
-  PHOTO_MAX_BYTES,
-  type PhotoProblem,
-} from "@/domain/photo";
+import { PHOTO_FORMATS, PHOTO_MAX_BYTES } from "@/domain/photo";
+import { describePhotoProblem } from "@/features/photo/describe-photo-problem";
+import { PhotoFileInput } from "@/features/photo/photo-file-input";
 import type { PhotoIntake } from "@/features/photo/use-photo-intake";
 import { useShortcutLabel } from "@/hooks/use-shortcut-label";
 import { cx } from "@/lib/cx";
 import { formatAlternatives, formatMegabytes } from "@/lib/format";
 
 import { PhotoFan } from "./photo-fan";
-
-const PHOTO_ACCEPT = PHOTO_FORMATS.flatMap(({ mimeTypes, extensions }) => [
-  ...mimeTypes,
-  ...extensions,
-]).join(",");
 
 const PHOTO_RULES = `${formatAlternatives(PHOTO_FORMATS.map(({ label }) => label))} up to ${formatMegabytes(PHOTO_MAX_BYTES)}`;
 
@@ -33,12 +26,6 @@ export function PhotoDropZone({
 }: PhotoDropZoneProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const pasteShortcut = useShortcutLabel("V");
-
-  function handleChange(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.currentTarget.files?.item(0);
-    event.currentTarget.value = "";
-    if (file) onFile(file);
-  }
 
   return (
     <div className="mt-9 h-72.5 rounded-drop bg-surface p-2.5 shadow-lg">
@@ -71,13 +58,7 @@ export function PhotoDropZone({
           <span>· {PHOTO_RULES}</span>
         </span>
       </button>
-      <input
-        ref={inputRef}
-        type="file"
-        accept={PHOTO_ACCEPT}
-        hidden
-        onChange={handleChange}
-      />
+      <PhotoFileInput ref={inputRef} onFile={onFile} />
     </div>
   );
 }
@@ -89,17 +70,6 @@ function describeIntake(intake: PhotoIntake): string {
     case "opening":
       return `Opening ${intake.name}…`;
     case "failed":
-      return describeProblem(intake.problem);
-  }
-}
-
-function describeProblem(problem: PhotoProblem): string {
-  switch (problem.kind) {
-    case "format":
-      return "That format isn't supported";
-    case "size":
-      return `That photo is ${formatMegabytes(problem.bytes)}`;
-    case "unreadable":
-      return "That photo couldn't be opened";
+      return describePhotoProblem(intake.problem);
   }
 }

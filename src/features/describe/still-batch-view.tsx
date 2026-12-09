@@ -1,6 +1,6 @@
-import { CircleAlert, Coins, Pencil, ShieldAlert } from "lucide-react";
+import { CircleAlert, Coins } from "lucide-react";
 
-import { Button } from "@/components/button";
+import { ModerationNotice } from "@/components/moderation-notice";
 import { Notice } from "@/components/notice";
 import {
   STILLS_BATCH_PRICE,
@@ -61,23 +61,10 @@ export function StillBatchView({
     case "refused":
       return (
         <div className="mt-7.5">
-          <Notice
-            icon={ShieldAlert}
-            title="Blocked by moderation"
-            action={
-              <Button
-                tone="light"
-                onClick={() => onEditPrompt(batch.realPerson)}
-              >
-                <Pencil aria-hidden />
-                Edit prompt
-              </Button>
-            }
-          >
-            {
-              "Real people can't be generated from a name. No credits were charged."
-            }
-          </Notice>
+          <ModerationNotice
+            variant="card"
+            onEditPrompt={() => onEditPrompt(batch.realPerson)}
+          />
         </div>
       );
     case "unaffordable":

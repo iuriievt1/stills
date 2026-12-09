@@ -32,6 +32,10 @@ export const PHOTO_FORMATS: readonly PhotoFormat[] = [
 
 export const PHOTO_MAX_BYTES = 20 * MEGABYTE;
 
+export const PHOTO_ACCEPT = PHOTO_FORMATS.flatMap(
+  ({ mimeTypes, extensions }) => [...mimeTypes, ...extensions],
+).join(",");
+
 export type PhotoProblem =
   { kind: "format" } | { kind: "size"; bytes: number } | { kind: "unreadable" };
 
