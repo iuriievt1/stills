@@ -62,7 +62,7 @@ export function MotionTimeline({
         </p>
         <span
           aria-hidden
-          className="absolute inset-x-0 top-7.5 h-0.5 rounded-full bg-linear-to-r from-ink-3 to-accent"
+          className="absolute inset-x-0 top-7.5 h-0.5 rounded-full bg-linear-to-r from-ink-4 to-accent"
         />
         {TICKS.map((position, index) => (
           <span
@@ -71,7 +71,7 @@ export function MotionTimeline({
             className={cx(
               "absolute top-6.75 size-2 -translate-x-1 rounded-full border-stroke bg-canvas",
               position,
-              index === TICKS.length - 1 ? "border-accent" : "border-ink-3",
+              index === TICKS.length - 1 ? "border-accent" : "border-ink-4",
             )}
           />
         ))}

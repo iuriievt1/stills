@@ -19,7 +19,7 @@ type LaunchButtonProps = {
 const TONES = {
   solid: {
     button:
-      "bg-ink text-white shadow-action disabled:bg-ink-3 disabled:shadow-none",
+      "bg-ink text-white shadow-action disabled:bg-ink-4 disabled:shadow-none",
     detail: "text-white/62",
     kbd: "dark",
   },

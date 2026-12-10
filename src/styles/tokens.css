@@ -6,11 +6,15 @@
   --color-stone: #e4e0d8;
   --color-ink: #141413;
   --color-ink-2: #5e5d59;
-  --color-ink-3: #9a9893;
+  --color-ink-3: #6f6d68;
+  /* Lines and shapes that carry no text. */
+  --color-ink-4: #9a9893;
   --color-line: color-mix(in srgb, var(--color-ink) 8%, transparent);
   --color-line-2: color-mix(in srgb, var(--color-ink) 16%, transparent);
   --color-glass: color-mix(in srgb, var(--color-ink) 46%, transparent);
   --color-accent: #ff4f1f;
+  /* The accent as text: 4.5:1 on every background it sits on. */
+  --color-accent-ink: #ae2500;
   --color-accent-soft: color-mix(in srgb, var(--color-accent) 13%, transparent);
   --color-accent-strong: color-mix(
     in srgb,

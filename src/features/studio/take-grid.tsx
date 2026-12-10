@@ -128,7 +128,9 @@ export function TakeGrid({ takes, shownId, onShow, className }: TakeGridProps) {
                     <span
                       className={cx(
                         "absolute inset-0 grid place-items-center bg-canvas/70 font-mono text-note font-medium",
-                        take.status === "failed" ? "text-accent" : "text-ink",
+                        take.status === "failed"
+                          ? "text-accent-ink"
+                          : "text-ink",
                       )}
                     >
                       {cover}

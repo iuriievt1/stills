@@ -53,7 +53,7 @@
     font-family: var(--font-sans);
     font-size: var(--text-tiny);
     font-weight: 600;
-    color: var(--color-accent);
+    color: var(--color-accent-ink);
   }
   &[data-muted]::after {
     color: var(--color-ink-3);

@@ -4,10 +4,10 @@ import type { CameraMotionId } from "@/domain/camera-motion";
 
 // Drawn on a 64 × 40 grid. The accent parts light up when the card's radio is
 // checked, through the card's `group`.
-const OUTLINE = "fill-white stroke-ink-3";
+const OUTLINE = "fill-white stroke-ink-4";
 const ACCENT =
   "fill-none stroke-ink-2 group-has-checked:fill-accent-soft group-has-checked:stroke-accent";
-const GUIDE = "fill-none stroke-ink-3";
+const GUIDE = "fill-none stroke-ink-4";
 const ARROW = "fill-none stroke-ink-2 group-has-checked:stroke-accent";
 
 const OUTLINE_WIDTH = 1.5;

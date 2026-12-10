@@ -127,7 +127,7 @@ export function TakeQueue({
                   <span
                     className={cx(
                       "block truncate text-small",
-                      isFailed ? "text-accent" : "text-ink-3",
+                      isFailed ? "text-accent-ink" : "text-ink-3",
                     )}
                   >
                     {RENDER_QUALITIES[quality].label} ·{" "}

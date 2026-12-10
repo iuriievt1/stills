@@ -42,7 +42,7 @@ export function PhotoDropZone({
           aria-live="polite"
           className={cx(
             "mt-5.5 text-title font-medium",
-            intake.status === "failed" && "text-accent",
+            intake.status === "failed" && "text-accent-ink",
           )}
         >
           {describeIntake(intake)}

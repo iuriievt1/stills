@@ -14,12 +14,12 @@ const CHIPS: Record<
   queued: { label: "Queued", tone: "bg-ink/5 text-ink-2", icon: Clock },
   developing: {
     label: "Developing",
-    tone: "bg-accent-soft text-accent",
+    tone: "bg-accent-soft text-accent-ink",
     icon: null,
   },
   failed: {
     label: "Didn't come through",
-    tone: "bg-accent-soft text-accent",
+    tone: "bg-accent-soft text-accent-ink",
     icon: CircleAlert,
   },
 };

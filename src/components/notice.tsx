@@ -24,7 +24,7 @@ export function Notice({
       >
         <Icon aria-hidden className="mt-0.5 flex-none text-accent" />
         <div>
-          <p className="font-medium text-accent">{title}</p>
+          <p className="font-medium text-accent-ink">{title}</p>
           <p className="mt-0.5">{children}</p>
           {action && <div className="mt-2">{action}</div>}
         </div>
@@ -37,8 +37,8 @@ export function Notice({
       role="alert"
       className="flex flex-col items-center gap-1.5 rounded-thumb bg-ink/4 px-5 py-7 text-center"
     >
-      <p className="flex items-center gap-1.75 font-medium text-accent">
-        <Icon aria-hidden />
+      <p className="flex items-center gap-1.75 font-medium text-accent-ink">
+        <Icon aria-hidden className="text-accent" />
         {title}
       </p>
       <p className="text-note text-balance text-ink-2">{children}</p>

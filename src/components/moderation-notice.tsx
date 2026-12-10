@@ -22,7 +22,7 @@ export function ModerationNotice({
       <button
         type="button"
         onClick={onEditPrompt}
-        className="flex items-center gap-1.5 font-medium text-ink hover:text-accent"
+        className="flex items-center gap-1.5 font-medium text-ink hover:text-accent-ink"
       >
         <Pencil aria-hidden size={14} />
         Edit prompt

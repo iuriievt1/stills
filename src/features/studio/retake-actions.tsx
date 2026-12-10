@@ -124,7 +124,7 @@ export function RetakeActions({
                 canAfford ? (
                   detail
                 ) : (
-                  <span className="text-accent">
+                  <span className="text-accent-ink">
                     Not enough credits: you have {formatCreditCount(balance)}
                   </span>
                 )
@@ -155,7 +155,7 @@ export function RetakeActions({
           <ChevronRight aria-hidden className="flex-none text-ink-3" />
         </ActionRow>
         {hasFrameFailed && (
-          <p role="alert" className="pb-3 pl-13 text-small text-accent">
+          <p role="alert" className="pb-3 pl-13 text-small text-accent-ink">
             {intake.status === "failed"
               ? describePhotoProblem(intake.problem)
               : "That frame couldn't be saved"}

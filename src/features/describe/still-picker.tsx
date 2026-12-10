@@ -79,7 +79,10 @@ export function StillPicker({
         </Button>
       </div>
       {intake.status === "failed" && (
-        <p role="alert" className="mt-3 text-note text-accent md:text-right">
+        <p
+          role="alert"
+          className="mt-3 text-note text-accent-ink md:text-right"
+        >
           {"This still didn't open. Try it once more."}
         </p>
       )}
