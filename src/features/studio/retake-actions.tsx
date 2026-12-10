@@ -21,10 +21,10 @@ import { VIDEO_FORMATS } from "@/domain/video";
 import { describePhotoProblem } from "@/features/photo/describe-photo-problem";
 import { usePhotoIntake } from "@/features/photo/use-photo-intake";
 import { captureFrame } from "@/infra/frame-capture";
-import { cx } from "@/lib/cx";
 import {
   creditUnit,
   formatCount,
+  formatCreditCount,
   formatList,
   formatSeconds,
 } from "@/lib/format";
@@ -114,13 +114,22 @@ export function RetakeActions({
     <ul className={className}>
       {retakes.map(({ icon, title, detail, drafts }) => {
         const credits = draftsCredits(drafts);
+        const canAfford = credits <= balance;
         return (
           <li key={title}>
             <ActionRow
               icon={icon}
               title={title}
-              detail={detail}
-              disabled={credits > balance}
+              detail={
+                canAfford ? (
+                  detail
+                ) : (
+                  <span className="text-accent">
+                    Not enough credits: you have {formatCreditCount(balance)}
+                  </span>
+                )
+              }
+              disabled={!canAfford}
               onClick={() => onQueue(drafts)}
             >
               <span className="text-small whitespace-nowrap text-ink-3">
@@ -160,7 +169,8 @@ export function RetakeActions({
 type ActionRowProps = {
   icon: LucideIcon;
   title: string;
-  detail: string;
+  // Says why when the row can't be used.
+  detail: ReactNode;
   disabled: boolean;
   onClick: () => void;
   children: ReactNode;
@@ -179,18 +189,15 @@ function ActionRow({
       type="button"
       disabled={disabled}
       onClick={onClick}
-      className="group flex w-full items-center gap-3.5 border-t border-line py-3.25 text-left disabled:opacity-40"
+      className="group flex w-full items-center gap-3.5 border-t border-line py-3.25 text-left"
     >
-      <span
-        className={cx(
-          "grid size-9.5 flex-none place-items-center rounded-icon bg-ink/5",
-          !disabled && "group-hover:bg-ink/8",
-        )}
-      >
+      <span className="grid size-9.5 flex-none place-items-center rounded-icon bg-ink/5 group-enabled:group-hover:bg-ink/8 group-disabled:opacity-40">
         <Icon aria-hidden />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-option font-medium">{title}</span>
+        <span className="block text-option font-medium group-disabled:opacity-40">
+          {title}
+        </span>
         <span className="block text-small text-ink-3">{detail}</span>
       </span>
       {children}

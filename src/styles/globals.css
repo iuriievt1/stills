@@ -64,8 +64,8 @@
    The played part is the background's size, set where it is used. */
 @utility scrubber {
   appearance: none;
-  height: calc(var(--spacing) * 5);
-  padding-block: calc(var(--spacing) * 2);
+  height: calc(var(--spacing) * 6);
+  padding-block: calc(var(--spacing) * 2.5);
   border-radius: calc(infinity* 1px);
   background-color: color-mix(in srgb, var(--color-white) 28%, transparent);
   background-image: linear-gradient(var(--color-white), var(--color-white));

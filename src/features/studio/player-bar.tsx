@@ -67,14 +67,16 @@ export function PlayerBar({
         step="any"
         value={shownTime}
         aria-label="Seek"
-        aria-valuetext={formatClock(shownTime)}
+        aria-valuetext={`${formatClock(shownTime)} of ${formatClock(duration)}`}
         onChange={(event) => onSeek(event.currentTarget.valueAsNumber)}
         className="scrubber min-w-0 flex-1"
         style={{ backgroundSize: `${percent(shownTime / duration)} 100%` }}
       />
       <span className="font-mono text-small whitespace-nowrap">
         {formatClock(shownTime)}{" "}
-        <span className="text-white/55">/ {formatClock(duration)}</span>
+        <span className="text-white/55 max-sm:hidden">
+          / {formatClock(duration)}
+        </span>
       </span>
       <button
         type="button"

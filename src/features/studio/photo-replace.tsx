@@ -2,7 +2,11 @@ import { RefreshCw } from "lucide-react";
 import { useRef } from "react";
 
 import { Glass } from "@/components/glass";
-import { describePhotoProblem } from "@/features/photo/describe-photo-problem";
+import {
+  PHOTO_RULES,
+  breaksPhotoRules,
+  describePhotoProblem,
+} from "@/features/photo/describe-photo-problem";
 import { PhotoFileInput } from "@/features/photo/photo-file-input";
 import { usePhotoIntake } from "@/features/photo/use-photo-intake";
 
@@ -15,8 +19,11 @@ export function PhotoReplace() {
     <span className="flex items-center gap-2">
       {intake.status === "failed" && (
         <span role="alert">
-          <Glass className="bg-accent/85">
+          <Glass tone="alert">
             {describePhotoProblem(intake.problem)}
+            {breaksPhotoRules(intake.problem) && (
+              <span className="text-white/75">· {PHOTO_RULES}</span>
+            )}
           </Glass>
         </span>
       )}

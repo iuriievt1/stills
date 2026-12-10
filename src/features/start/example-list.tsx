@@ -19,13 +19,13 @@ export function ExampleList({ onPick }: ExampleListProps) {
         <h2 id={titleId}>Or start from one of ours</h2>
         <Link
           href={routes.describe}
-          className="flex items-center gap-1.25 text-ink-2"
+          className="-my-1 flex items-center gap-1.25 py-1 text-ink-2"
         >
           No photo? Describe a scene
           <ArrowRight />
         </Link>
       </div>
-      <ul className="grid grid-cols-4 gap-4">
+      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
         {Object.values(EXAMPLES).map((example) => (
           <li key={example.src}>
             <button
@@ -45,7 +45,7 @@ export function ExampleList({ onPick }: ExampleListProps) {
               </span>
               <span className="mt-2.25 block text-caption font-medium">
                 {example.title}{" "}
-                <span className="font-normal text-ink-3">
+                <span className="font-normal whitespace-nowrap text-ink-3">
                   · {example.motion}
                 </span>
               </span>
