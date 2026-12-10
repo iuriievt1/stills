@@ -59,3 +59,37 @@
     color: var(--color-ink-3);
   }
 }
+
+/* A video's seek bar: a thin track inside a taller box that is easy to hit.
+   The played part is the background's size, set where it is used. */
+@utility scrubber {
+  appearance: none;
+  height: calc(var(--spacing) * 5);
+  padding-block: calc(var(--spacing) * 2);
+  border-radius: calc(infinity* 1px);
+  background-color: color-mix(in srgb, var(--color-white) 28%, transparent);
+  background-image: linear-gradient(var(--color-white), var(--color-white));
+  background-repeat: no-repeat;
+  background-clip: content-box;
+  background-origin: content-box;
+  cursor: pointer;
+
+  &::-webkit-slider-thumb {
+    appearance: none;
+    width: calc(var(--spacing) * 3);
+    height: calc(var(--spacing) * 3);
+    border-radius: calc(infinity* 1px);
+    background-color: var(--color-white);
+  }
+  &::-moz-range-thumb {
+    width: calc(var(--spacing) * 3);
+    height: calc(var(--spacing) * 3);
+    border: 0;
+    border-radius: calc(infinity* 1px);
+    background-color: var(--color-white);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--color-white);
+    outline-offset: 2px;
+  }
+}

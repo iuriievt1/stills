@@ -1,12 +1,14 @@
-import { Check, CircleAlert, Clock, type LucideIcon } from "lucide-react";
+import { CircleAlert, Clock, type LucideIcon } from "lucide-react";
 
-import type { TakeStatus } from "@/domain/take";
+import type { PendingTake } from "@/domain/take";
 import { cx } from "@/lib/cx";
 
 import { Pulse } from "./pulse";
 
+type PendingStatus = PendingTake["status"];
+
 const CHIPS: Record<
-  TakeStatus,
+  PendingStatus,
   { label: string; tone: string; icon: LucideIcon | null }
 > = {
   queued: { label: "Queued", tone: "bg-ink/5 text-ink-2", icon: Clock },
@@ -15,7 +17,6 @@ const CHIPS: Record<
     tone: "bg-accent-soft text-accent",
     icon: null,
   },
-  done: { label: "Done", tone: "bg-ink/5 text-ink", icon: Check },
   failed: {
     label: "Didn't come through",
     tone: "bg-accent-soft text-accent",
@@ -24,7 +25,7 @@ const CHIPS: Record<
 };
 
 type TakeStatusChipProps = {
-  status: TakeStatus;
+  status: PendingStatus;
 };
 
 export function TakeStatusChip({ status }: TakeStatusChipProps) {

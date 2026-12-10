@@ -1,7 +1,6 @@
 import { Check, ChevronRight } from "lucide-react";
 
-import { moveLabel } from "@/domain/camera-motion";
-import type { Take } from "@/domain/take";
+import { takeLabel, type Take } from "@/domain/take";
 import { formatCount, formatPercent } from "@/lib/format";
 
 import { Pulse } from "./pulse";
@@ -30,13 +29,13 @@ export function QueueStrip({ take, waiting, onShow }: QueueStripProps) {
       )}
       <span className="min-w-0 flex-1 truncate">
         <span className="font-medium">
-          Take {formatCount(take.number)} · {moveLabel(take.request.move)}
+          Take {formatCount(take.number)} · {takeLabel(take)}
         </span>
         <span className="text-ink-2">
           {" "}
           ·{" "}
           {isDone ? (
-            "Done"
+            "Ready"
           ) : (
             <>
               Developing{" "}

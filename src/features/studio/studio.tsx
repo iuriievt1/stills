@@ -1,6 +1,6 @@
 "use client";
 
-import { Coins } from "lucide-react";
+import { Coins, VideoOff } from "lucide-react";
 import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 
@@ -15,6 +15,7 @@ import {
   type CameraMotionId,
   type CameraMove,
 } from "@/domain/camera-motion";
+import { pathFromMove } from "@/domain/camera-path";
 import type { Photo } from "@/domain/photo";
 import {
   addClause,
@@ -36,7 +37,12 @@ import {
   type VideoFormatId,
   type VideoLength,
 } from "@/domain/video";
-import { focusTake, isUnfinished } from "@/domain/take";
+import {
+  focusTake,
+  isTakeOf,
+  isUnfinished,
+  type TakeDraft,
+} from "@/domain/take";
 import { useCredits } from "@/features/credits/credits-provider";
 import { useTakes } from "@/features/takes/takes-provider";
 import { generation } from "@/infra/generation";
@@ -57,6 +63,7 @@ import { PhotoStage } from "./photo-stage";
 import { QueueStrip } from "./queue-strip";
 import { RenderPills } from "./render-pills";
 import { RenderSettings } from "./render-settings";
+import { ResultView } from "./result-view";
 import { SceneAdditions } from "./scene-additions";
 import { SectionHeading } from "./section-heading";
 import { SentenceEditor, type SentenceEditorHandle } from "./sentence-editor";
@@ -75,7 +82,7 @@ function sceneFocus(scene: Scene, photo: Photo, format: VideoFormatId) {
   );
 }
 
-type StudioView = "edit" | "develop";
+type StudioView = "edit" | "takes";
 
 type StudioProps = {
   photo: Photo;
@@ -84,19 +91,18 @@ type StudioProps = {
 export function Studio({ photo }: StudioProps) {
   const scene = findExampleScene(photo.url) ?? GENERIC_SCENE;
   const { balance } = useCredits();
-  const { takes, enqueue, cancel, dismiss } = useTakes();
+  const { takes, enqueue, cancel, dismiss, onReady } = useTakes();
   const editor = useRef<SentenceEditorHandle>(null);
   const queueAnother = useRef<HTMLButtonElement>(null);
+  const resultTitle = useRef<HTMLHeadingElement>(null);
   // Set while a take is being checked and queued, so it goes out once.
   const isLaunching = useRef(false);
   const sentenceLabelId = useId();
 
   // Back on a photo with takes still developing, the studio shows them.
   const [view, setView] = useState<StudioView>(() =>
-    takes.some(
-      (take) => take.request.photo.url === photo.url && isUnfinished(take),
-    )
-      ? "develop"
+    takes.some((take) => isTakeOf(take, photo) && isUnfinished(take))
+      ? "takes"
       : "edit",
   );
 
@@ -135,10 +141,12 @@ export function Studio({ photo }: StudioProps) {
     ? `cropped from ${formatAspectRatio(photo.width, photo.height)}`
     : null;
   const canAfford = estimate.credits <= balance;
+  const canRender = generation.canRenderVideo();
+  const canGenerate = canRender && canAfford;
   const shownRefusal = refusal?.prompt === prompt ? refusal : null;
   const shownTake =
     takes.find((take) => take.id === pickedTakeId) ?? focusTake(takes);
-  const isDeveloping = view === "develop" && shownTake !== undefined;
+  const isShowingTake = view === "takes" && shownTake !== undefined;
 
   function changeFormat(next: VideoFormatId): void {
     setFormat(next);
@@ -179,7 +187,7 @@ export function Studio({ photo }: StudioProps) {
 
   // Checks the prompt before anything is charged, then queues the take.
   async function generate(): Promise<void> {
-    if (!canAfford || isLaunching.current) return;
+    if (!canGenerate || isLaunching.current) return;
     isLaunching.current = true;
     try {
       const check = await generation.checkPrompt(prompt);
@@ -188,34 +196,51 @@ export function Studio({ photo }: StudioProps) {
         return;
       }
       setRefusal(null);
-      const isQueued = enqueue({
-        request: {
-          photo,
-          prompt,
-          keepStill: kept,
-          move,
-          format,
-          length,
-          speed,
-          quality,
+      const queuedId = enqueue([
+        {
+          request: {
+            photo,
+            prompt,
+            keepStill: kept,
+            move,
+            path: pathFromMove(move, length),
+            reusedSeconds: 0,
+            format,
+            speed,
+            quality,
+          },
+          sentence,
+          labels: pins.map(({ phrase, number }) => ({ phrase, number })),
+          variants: [],
         },
-        sentence,
-        labels: pins.map(({ phrase, number }) => ({ phrase, number })),
-      });
-      if (!isQueued) return;
-      flushSync(() => {
-        setPickedTakeId(null);
-        setView("develop");
-      });
-      queueAnother.current?.focus();
+      ]);
+      if (queuedId === null) return;
+      showTakes(null);
     } finally {
       isLaunching.current = false;
     }
   }
 
-  function showTakes(): void {
-    flushSync(() => setView("develop"));
-    queueAnother.current?.focus();
+  // A take made from a finished one is shown as it develops.
+  function queue(drafts: readonly TakeDraft[]): void {
+    const queuedId = enqueue(drafts);
+    if (queuedId !== null) showTakes(queuedId);
+  }
+
+  // Shows a take, or whichever the queue is on when given none.
+  function showTakes(id: number | null): void {
+    flushSync(() => {
+      setPickedTakeId(id);
+      setView("takes");
+    });
+    focusView();
+  }
+
+  // Picks a take to show. Focus stays on the button that picked it, unless
+  // the button went with the view it was in.
+  function pick(id: number): void {
+    flushSync(() => setPickedTakeId(id));
+    if (document.activeElement === document.body) focusView();
   }
 
   function editNext(): void {
@@ -226,18 +251,31 @@ export function Studio({ photo }: StudioProps) {
     editor.current?.focus("end");
   }
 
-  // A take that ends or goes takes its focused button with it: focus moves
-  // on to the panel's action, or to the sentence once no take is left.
-  function recoverFocus(): void {
-    if (queueAnother.current) queueAnother.current.focus();
+  // Where focus lands in the view on screen, also when a take that ends or
+  // goes takes the focused button with it: the take's title on a result,
+  // the panel's action while a take develops, the sentence while editing.
+  function focusView(): void {
+    if (resultTitle.current) resultTitle.current.focus();
+    else if (queueAnother.current) queueAnother.current.focus();
     else editor.current?.focus("end");
   }
+
+  // A take that finishes while it is on screen opens as a result, even
+  // when the queue moves on to the next one. Focus left behind in the view
+  // it replaced moves to the result.
+  const handleReady = useEffectEvent((id: number) => {
+    if (!isShowingTake || shownTake.id !== id) return;
+    flushSync(() => setPickedTakeId(id));
+    if (document.activeElement === document.body) focusView();
+  });
+
+  useEffect(() => onReady((id) => handleReady(id)), [onReady]);
 
   const handleShortcut = useEffectEvent((event: KeyboardEvent) => {
     if (event.key !== "Enter" || !(event.metaKey || event.ctrlKey)) return;
     event.preventDefault();
     if (event.repeat) return;
-    if (isDeveloping) editNext();
+    if (isShowingTake) editNext();
     else void generate();
   });
 
@@ -249,17 +287,27 @@ export function Studio({ photo }: StudioProps) {
     return () => controller.abort();
   }, []);
 
-  if (isDeveloping) {
-    return (
+  if (isShowingTake) {
+    return shownTake.status === "done" ? (
+      <ResultView
+        take={shownTake}
+        takes={takes}
+        balance={balance}
+        titleRef={resultTitle}
+        onShow={pick}
+        onQueue={queue}
+        onNewTake={editNext}
+      />
+    ) : (
       <DevelopView
         take={shownTake}
         takes={takes}
         nextCredits={estimate.credits}
         queueAnotherRef={queueAnother}
-        onShow={setPickedTakeId}
+        onShow={pick}
         onCancel={cancel}
         onDismiss={dismiss}
-        onFocusLost={recoverFocus}
+        onFocusLost={focusView}
         onQueueAnother={editNext}
       />
     );
@@ -360,7 +408,7 @@ export function Studio({ photo }: StudioProps) {
             className="order-5 mt-4.5 px-5 lg:hidden"
           />
 
-          {(shownTake || !canAfford || shownRefusal) && (
+          {(shownTake || !canGenerate || shownRefusal) && (
             <div className="order-6 mt-4 flex flex-col gap-3 px-5 lg:order-none lg:mt-3.5 lg:px-0">
               {shownTake && (
                 <QueueStrip
@@ -371,10 +419,19 @@ export function Studio({ photo }: StudioProps) {
                         take.status === "queued" && take.id !== shownTake.id,
                     ).length
                   }
-                  onShow={showTakes}
+                  onShow={() => showTakes(null)}
                 />
               )}
-              {!canAfford ? (
+              {!canRender ? (
+                <Notice
+                  icon={VideoOff}
+                  title="This browser can't render video"
+                  variant="inline"
+                >
+                  Open stills in Chrome, or in Safari with Lockdown Mode off for
+                  this site.
+                </Notice>
+              ) : !canAfford ? (
                 <Notice
                   icon={Coins}
                   title="Not enough credits"
@@ -403,7 +460,7 @@ export function Studio({ photo }: StudioProps) {
           label={`Generate ${RENDER_QUALITIES[quality].label.toLowerCase()}`}
           credits={estimate.credits}
           seconds={estimate.seconds}
-          disabled={!canAfford}
+          disabled={!canGenerate}
           onClick={() => void generate()}
         />
       }

@@ -15,6 +15,7 @@
   "dependencies": {
     "heic-to": "^1.6.7",
     "lucide-react": "^1.89.0",
+    "mediabunny": "^1.66.5",
     "next": "16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"

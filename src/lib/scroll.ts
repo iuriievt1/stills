@@ -1,4 +1,4 @@
-const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
+import { prefersReducedMotion } from "./motion";
 
 // Scrolls a horizontal strip just enough to show one of its items whole,
 // keeping the strip's own padding around it. The page itself stays put.
@@ -13,6 +13,6 @@ export function revealInStrip(strip: HTMLElement, item: Element): void {
   if (offset === 0) return;
   strip.scrollBy({
     left: offset,
-    behavior: matchMedia(REDUCED_MOTION_QUERY).matches ? "instant" : "smooth",
+    behavior: prefersReducedMotion() ? "instant" : "smooth",
   });
 }

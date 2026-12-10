@@ -1,17 +1,19 @@
 import { PUBLIC_FIGURES } from "@/content/public-figures";
-import type {
-  GenerationProvider,
-  PromptCheck,
-  RenderRequest,
-  Still,
-  StillsRequest,
+import {
+  requestEstimate,
+  type GenerationProvider,
+  type PromptCheck,
+  type RenderRequest,
+  type RenderedVideo,
+  type Still,
+  type StillsRequest,
 } from "@/domain/generation";
-import { renderEstimate } from "@/domain/video";
 import { mentions } from "@/lib/text";
 import { MILLISECONDS_PER_SECOND } from "@/lib/units";
 import { wait } from "@/lib/wait";
 
 import { matchStills } from "./still-matcher";
+import { encodeVideo } from "./video-encoder";
 
 const STILLS_DURATION_MS = 2400;
 const RENDER_TICK_MS = 100;
@@ -22,6 +24,12 @@ export class SimulatedProvider implements GenerationProvider {
     return realPerson ? { allowed: false, realPerson } : { allowed: true };
   }
 
+  // Takes are filmed right here, frame by frame, which needs WebCodecs.
+  // Safari in Lockdown Mode, for one, goes without.
+  canRenderVideo(): boolean {
+    return "VideoEncoder" in window;
+  }
+
   async makeStills(
     request: StillsRequest,
     signal: AbortSignal,
@@ -30,20 +38,34 @@ export class SimulatedProvider implements GenerationProvider {
     return matchStills(request);
   }
 
-  // Takes as long as the estimate shown on the button.
+  // Films the camera's path over the photo, and takes as long as the
+  // estimate shown on the button: progress is whichever lags behind.
   async renderVideo(
     request: RenderRequest,
     signal: AbortSignal,
     onProgress: (progress: number) => void,
-  ): Promise<void> {
-    const { seconds } = renderEstimate(request.quality, request.length);
-    const duration = seconds * MILLISECONDS_PER_SECOND;
+  ): Promise<RenderedVideo> {
+    const stop = new AbortController();
+    const both = AbortSignal.any([signal, stop.signal]);
+    const duration = requestEstimate(request).seconds * MILLISECONDS_PER_SECOND;
     const startedAt = performance.now();
-    let progress = 0;
-    while (progress < 1) {
-      await wait(RENDER_TICK_MS, signal);
-      progress = Math.min(1, (performance.now() - startedAt) / duration);
-      onProgress(progress);
+    let filmed = 0;
+    let timed = 0;
+    try {
+      const filming = encodeVideo(request, both, (progress) => {
+        filmed = progress;
+      });
+      // A film that fails stops the clock too.
+      filming.catch(() => stop.abort());
+      while (timed < 1 || filmed < 1) {
+        await wait(RENDER_TICK_MS, both);
+        timed = Math.min(1, (performance.now() - startedAt) / duration);
+        onProgress(Math.min(filmed, timed));
+      }
+      return await filming;
+    } catch (error) {
+      stop.abort();
+      throw error;
     }
   }
 }

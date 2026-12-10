@@ -2,10 +2,14 @@ import { X } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { Glass } from "@/components/glass";
-import { closestZoom } from "@/domain/camera-motion";
-import { frameAt, isUnfinished, secondsLeft, type Take } from "@/domain/take";
+import { closestZoom } from "@/domain/camera-path";
+import {
+  isUnfinished,
+  secondsLeft,
+  takeFrame,
+  type PendingTake,
+} from "@/domain/take";
 import { VIDEO_FORMATS } from "@/domain/video";
-import { cx } from "@/lib/cx";
 import { handOffFocus } from "@/lib/focus";
 import { formatCount, formatPercent, formatWait } from "@/lib/format";
 
@@ -15,14 +19,14 @@ import { Pulse } from "./pulse";
 import { Shot, Stage, stageSizes } from "./stage";
 
 type TakePreviewProps = {
-  take: Take;
+  take: PendingTake;
   onCancel: (id: number) => void;
   // Places focus when the focused Cancel goes as the take ends.
   onFocusLost: () => void;
   className?: string;
 };
 
-function takeState(take: Take): ReactNode {
+function takeState(take: PendingTake): ReactNode {
   switch (take.status) {
     case "queued":
       return <span className="text-white/60">· queued</span>;
@@ -35,8 +39,6 @@ function takeState(take: Take): ReactNode {
           </span>
         </>
       );
-    case "done":
-      return "· Done";
     case "failed":
       return (
         <span className="text-white/60">
@@ -46,29 +48,25 @@ function takeState(take: Take): ReactNode {
   }
 }
 
-// The take as it develops: the camera on its path, soft until it's done.
+// The take as it develops: the camera on its path, soft until it's ready.
 export function TakePreview({
   take,
   onCancel,
   onFocusLost,
   className,
 }: TakePreviewProps) {
-  const { photo, move, speed, format } = take.request;
-  const isDone = take.status === "done";
+  const { photo, path, format } = take.request;
 
   return (
     <Stage className={className}>
       <Shot format={VIDEO_FORMATS[format]}>
         <FrameImage
           photo={photo}
-          frame={frameAt(move, speed, take.progress)}
-          sizes={stageSizes(closestZoom(move))}
+          frame={takeFrame(take.request, take.progress)}
+          sizes={stageSizes(closestZoom(path))}
           alt={`Preview of take ${formatCount(take.number)}`}
           loading="eager"
-          className={cx(
-            "motion-safe:transition-all motion-safe:duration-100 motion-safe:ease-linear",
-            !isDone && "blur-preview",
-          )}
+          className="blur-preview motion-safe:transition-all motion-safe:duration-100 motion-safe:ease-linear"
         />
       </Shot>
       <div className="absolute inset-x-3.5 top-3.5 flex items-start justify-end gap-2">

@@ -1,24 +1,41 @@
-import { lerpFrame, type Frame } from "./camera";
-import type { CameraMove } from "./camera-motion";
-import type { RenderRequest } from "./generation";
+import { fileStem } from "@/lib/text";
+
+import type { Frame } from "./camera";
+import { moveLabel } from "./camera-motion";
+import { pathFrame, pathSeconds } from "./camera-path";
+import type { RenderRequest, RenderedVideo } from "./generation";
 import type { Photo } from "./photo";
 import type { Sentence, SentenceLabel } from "./scene";
-import { easeMotion, type MotionSpeedId } from "./video";
 
-export type TakeStatus = "queued" | "developing" | "done" | "failed";
-
-export type Take = {
+type TakeBase = {
   id: number;
   // Counts the takes of one photo: Take 1, Take 2…
   number: number;
   request: RenderRequest;
   sentence: Sentence;
   labels: readonly SentenceLabel[];
+  // How the take's camera differs from the move the sentence names,
+  // from the take it was made from on: "slower", "extended".
+  variants: readonly string[];
   credits: number;
   seconds: number;
-  status: TakeStatus;
   progress: number;
 };
+
+export type Take = TakeBase &
+  (
+    | { status: "queued" | "developing" | "failed" }
+    | { status: "done"; video: RenderedVideo; finishedAt: number }
+  );
+
+export type DoneTake = Extract<Take, { status: "done" }>;
+export type PendingTake = Exclude<Take, DoneTake>;
+
+// What a take is made from, before it is charged and queued.
+export type TakeDraft = Pick<
+  Take,
+  "request" | "sentence" | "labels" | "variants"
+>;
 
 // Frames shown while a take develops, from the first moment to the last.
 export const TAKE_FRAME_COUNT = 8;
@@ -33,19 +50,26 @@ export function isUnfinished({ status }: Take): boolean {
   return status === "queued" || status === "developing";
 }
 
-// The shot at a moment of the clip.
-export function frameAt(
-  move: CameraMove,
-  speed: MotionSpeedId,
+// "Push in · slower"
+export function takeLabel({ request, variants }: Take): string {
+  return [moveLabel(request.move), ...variants].join(" · ");
+}
+
+export function takeSeconds({ request }: Take): number {
+  return pathSeconds(request.path);
+}
+
+// The shot at a moment of the clip, from 0 to 1.
+export function takeFrame(
+  { path, speed }: RenderRequest,
   moment: number,
 ): Frame {
-  return lerpFrame(move.start, move.end, easeMotion(speed, moment));
+  return pathFrame(path, speed, moment * pathSeconds(path));
 }
 
 // A frame is ready once rendering has passed its moment.
-export function readyFrames({ status, progress }: Take): number {
+export function readyFrames({ status, progress }: PendingTake): number {
   if (status === "queued") return 0;
-  if (status === "done") return TAKE_FRAME_COUNT;
   return Math.floor(progress * (TAKE_FRAME_COUNT - 1)) + 1;
 }
 
@@ -74,10 +98,22 @@ export function focusTake(takes: readonly Take[]): Take | undefined {
   );
 }
 
+export function isTakeOf(take: Take, photo: Photo): boolean {
+  return take.request.photo.url === photo.url;
+}
+
 export function nextTakeNumber(takes: readonly Take[], photo: Photo): number {
   return (
     takes
-      .filter((take) => take.request.photo.url === photo.url)
+      .filter((take) => isTakeOf(take, photo))
       .reduce((highest, take) => Math.max(highest, take.number), 0) + 1
   );
+}
+
+// "lighthouse-take-3.mp4", from the photo's name and an ending.
+export function takeFileName(
+  { request, number }: Take,
+  ending: string,
+): string {
+  return `${fileStem(request.photo.name)}-take-${number}${ending}`;
 }

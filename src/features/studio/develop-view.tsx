@@ -1,7 +1,7 @@
 import { Layers, RotateCcw } from "lucide-react";
 import type { Ref } from "react";
 
-import type { Take } from "@/domain/take";
+import type { PendingTake, Take } from "@/domain/take";
 
 import { LaunchButton } from "./launch-button";
 import { LockedSentence } from "./locked-sentence";
@@ -13,7 +13,7 @@ import { TakeQueue } from "./take-queue";
 import { TakeStatusChip } from "./take-status-chip";
 
 type DevelopViewProps = {
-  take: Take;
+  take: PendingTake;
   takes: readonly Take[];
   // What the next take will cost.
   nextCredits: number;

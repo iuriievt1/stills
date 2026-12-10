@@ -1,6 +1,6 @@
 import type { Photo, PhotoFormat } from "@/domain/photo";
 
-const HEIC_JPEG_QUALITY = 0.92;
+export const JPEG_QUALITY = 0.92;
 
 export async function loadPhotoFromFile(
   file: File,
@@ -14,7 +14,7 @@ export async function loadPhotoFromFile(
     const jpeg = await heicTo({
       blob: file,
       type: "image/jpeg",
-      quality: HEIC_JPEG_QUALITY,
+      quality: JPEG_QUALITY,
     });
     return loadPhotoFromBlob(jpeg, file.name);
   }
@@ -40,6 +40,16 @@ export function releasePhoto(photo: Photo): void {
   }
   holders.delete(photo.url);
   if (photo.url.startsWith("blob:")) URL.revokeObjectURL(photo.url);
+}
+
+// The photo's pixels, ready to be drawn many times over.
+export async function loadPhotoBitmap(
+  photo: Photo,
+  signal?: AbortSignal,
+): Promise<ImageBitmap> {
+  const response = await fetch(photo.url, { signal });
+  if (!response.ok) throw new Error(`${photo.name} couldn't be read`);
+  return createImageBitmap(await response.blob());
 }
 
 async function loadPhotoFromBlob(blob: Blob, name: string): Promise<Photo> {

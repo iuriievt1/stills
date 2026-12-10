@@ -7,6 +7,7 @@ const WORD = /[\p{L}\p{N}]+/gu;
 const COMBINING_MARK = /\p{M}/gu;
 const SENTENCE_ENDING = /[.!?…]*\s*$/u;
 const TRAILING_SEPARATORS = /[\s,;:]+$/u;
+const FILE_EXTENSION = /\.[^.]+$/u;
 
 // Folds case and accents one character at a time, so indexes in the result
 // still point into the source text.
@@ -64,4 +65,9 @@ export function appendClause(text: string, clause: string): string {
     .slice(0, text.length - ending.length)
     .replace(TRAILING_SEPARATORS, "");
   return `${body}, ${clause}${ending.trim()}`;
+}
+
+// A file's name without its extension: "IMG_2041" for "IMG_2041.HEIC".
+export function fileStem(name: string): string {
+  return name.replace(FILE_EXTENSION, "");
 }

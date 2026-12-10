@@ -1,4 +1,4 @@
-import type { Point } from "./camera";
+import type { Frame, Point } from "./camera";
 
 export type VideoFormatId = "16:9" | "9:16" | "1:1";
 
@@ -53,27 +53,72 @@ type RenderQuality = {
   label: string;
   credits: number;
   seconds: number;
+  // The video's shorter side in pixels: 480p or 1080p in any format.
+  shortSide: number;
 };
 
 // Prices and render times are given for BASE_LENGTH seconds of video.
 const BASE_LENGTH = 5;
 
 export const RENDER_QUALITIES: Record<RenderQualityId, RenderQuality> = {
-  draft: { id: "draft", label: "Draft", credits: 6, seconds: 15 },
-  final: { id: "final", label: "Final", credits: 24, seconds: 60 },
+  draft: {
+    id: "draft",
+    label: "Draft",
+    credits: 6,
+    seconds: 15,
+    shortSide: 480,
+  },
+  final: {
+    id: "final",
+    label: "Final",
+    credits: 24,
+    seconds: 60,
+    shortSide: 1080,
+  },
 };
 
 export const DRAFT_SAVING =
   RENDER_QUALITIES.final.credits / RENDER_QUALITIES.draft.credits;
 
+// What rendering `length` seconds of video costs and how long it takes.
 export function renderEstimate(
   quality: RenderQualityId,
-  length: VideoLength,
+  length: number,
 ): { credits: number; seconds: number } {
   const { credits, seconds } = RENDER_QUALITIES[quality];
   const units = length / BASE_LENGTH;
   return { credits: credits * units, seconds: seconds * units };
 }
+
+export const VIDEO_FPS = 30;
+
+// Encoders want even sides.
+function evenPixels(size: number): number {
+  return Math.round(size / 2) * 2;
+}
+
+// The video's size in pixels: 854 × 480 for a 16:9 draft.
+export function videoSize(
+  format: VideoFormatId,
+  quality: RenderQualityId,
+): { width: number; height: number } {
+  const { width, height } = VIDEO_FORMATS[format];
+  const scale = RENDER_QUALITIES[quality].shortSide / Math.min(width, height);
+  return {
+    width: evenPixels(width * scale),
+    height: evenPixels(height * scale),
+  };
+}
+
+export type VideoContainer = "mp4" | "webm";
+
+export const VIDEO_CONTAINERS: Record<
+  VideoContainer,
+  { label: string; extension: string }
+> = {
+  mp4: { label: "MP4", extension: "mp4" },
+  webm: { label: "WebM", extension: "webm" },
+};
 
 // The part of the photo a format shows, in fractions of the photo.
 export type Crop = {
@@ -108,6 +153,21 @@ export function toShot(point: Point, crop: Crop): Point {
   return {
     x: (point.x - crop.x) / crop.width,
     y: (point.y - crop.y) / crop.height,
+  };
+}
+
+// The part of the photo a frame of the shot shows, in the photo's pixels.
+export function framePixels(
+  photo: { width: number; height: number },
+  format: VideoFormat,
+  frame: Frame,
+): { x: number; y: number; width: number; height: number } {
+  const crop = shotCrop(photo, format);
+  return {
+    x: (crop.x + frame.x * crop.width) * photo.width,
+    y: (crop.y + frame.y * crop.height) * photo.height,
+    width: frame.size * crop.width * photo.width,
+    height: frame.size * crop.height * photo.height,
   };
 }
 

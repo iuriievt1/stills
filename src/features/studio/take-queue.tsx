@@ -1,11 +1,13 @@
 import { X } from "lucide-react";
 import { useRef } from "react";
 
-import { closestZoom, moveLabel } from "@/domain/camera-motion";
+import { closestZoom } from "@/domain/camera-path";
 import {
-  frameAt,
   isUnfinished,
   secondsUntilStart,
+  takeFrame,
+  takeLabel,
+  takeSeconds,
   type Take,
 } from "@/domain/take";
 import { RENDER_QUALITIES, VIDEO_FORMATS } from "@/domain/video";
@@ -46,7 +48,7 @@ function takeState(takes: readonly Take[], take: Take): string {
     case "developing":
       return formatPercent(take.progress);
     case "done":
-      return "done";
+      return "ready";
     case "failed":
       return "didn't come through · credits returned";
   }
@@ -88,7 +90,7 @@ export function TakeQueue({
       <SectionHeading>Queue</SectionHeading>
       <ul className="mt-1">
         {items.map((take) => {
-          const { photo, move, speed, format, length, quality } = take.request;
+          const { photo, path, format, quality } = take.request;
           const isShown = take.id === shownId;
           const isFailed = take.status === "failed";
           return (
@@ -113,14 +115,14 @@ export function TakeQueue({
                   <Shot format={VIDEO_FORMATS[format]}>
                     <FrameImage
                       photo={photo}
-                      frame={frameAt(move, speed, take.progress)}
-                      sizes={fixedSizes(THUMB_WIDTH_PX, closestZoom(move))}
+                      frame={takeFrame(take.request, take.progress)}
+                      sizes={fixedSizes(THUMB_WIDTH_PX, closestZoom(path))}
                     />
                   </Shot>
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-medium group-hover:underline">
-                    Take {formatCount(take.number)} · {moveLabel(move)}
+                    Take {formatCount(take.number)} · {takeLabel(take)}
                   </span>
                   <span
                     className={cx(
@@ -128,8 +130,9 @@ export function TakeQueue({
                       isFailed ? "text-accent" : "text-ink-3",
                     )}
                   >
-                    {RENDER_QUALITIES[quality].label} · {formatSeconds(length)}{" "}
-                    · {takeState(takes, take)}
+                    {RENDER_QUALITIES[quality].label} ·{" "}
+                    {formatSeconds(takeSeconds(take))} ·{" "}
+                    {takeState(takes, take)}
                   </span>
                   {take.status === "developing" && (
                     <span

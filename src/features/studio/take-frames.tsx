@@ -1,13 +1,15 @@
 import { useEffect, useId, useRef } from "react";
 
-import { closestZoom, moveLabel } from "@/domain/camera-motion";
+import { closestZoom } from "@/domain/camera-path";
 import {
   FRAME_MOMENTS,
   TAKE_FRAME_COUNT,
-  frameAt,
   isUnfinished,
   readyFrames,
-  type Take,
+  takeFrame,
+  takeLabel,
+  takeSeconds,
+  type PendingTake,
 } from "@/domain/take";
 import { RENDER_QUALITIES, VIDEO_FORMATS } from "@/domain/video";
 import { cx } from "@/lib/cx";
@@ -22,7 +24,7 @@ import { STAGE_WIDTH_PX, Shot, fixedSizes } from "./stage";
 const FRAME_WIDTH_PX = STAGE_WIDTH_PX / TAKE_FRAME_COUNT;
 
 type TakeFramesProps = {
-  take: Take;
+  take: PendingTake;
   className?: string;
 };
 
@@ -30,11 +32,11 @@ type TakeFramesProps = {
 export function TakeFrames({ take, className }: TakeFramesProps) {
   const headingId = useId();
   const listRef = useRef<HTMLOListElement>(null);
-  const { photo, move, speed, format, length, quality } = take.request;
+  const { photo, path, format, quality } = take.request;
+  const seconds = takeSeconds(take);
   const ready = readyFrames(take);
-  const isDone = take.status === "done";
   const next = isUnfinished(take) ? ready : null;
-  const sizes = fixedSizes(FRAME_WIDTH_PX, closestZoom(move));
+  const sizes = fixedSizes(FRAME_WIDTH_PX, closestZoom(path));
 
   // On a phone the frames are a strip wider than the screen: it follows the
   // latest ready one.
@@ -48,19 +50,13 @@ export function TakeFrames({ take, className }: TakeFramesProps) {
     <section aria-labelledby={headingId} className={className}>
       <div className="flex items-baseline justify-between gap-3 px-5 lg:px-0">
         <h2 id={headingId} className="text-subhead font-medium">
-          {isDone ? (
-            "Frames"
-          ) : (
-            <>
-              Frames so far{" "}
-              <span className="font-normal text-ink-3">
-                · {formatCount(ready)} of {formatCount(TAKE_FRAME_COUNT)}
-              </span>
-            </>
-          )}
+          Frames so far{" "}
+          <span className="font-normal text-ink-3">
+            · {formatCount(ready)} of {formatCount(TAKE_FRAME_COUNT)}
+          </span>
         </h2>
         <SectionHeading as="p" className="max-lg:hidden">
-          {moveLabel(move)} · {formatSeconds(length)} ·{" "}
+          {takeLabel(take)} · {formatSeconds(seconds)} ·{" "}
           {RENDER_QUALITIES[quality].label}
         </SectionHeading>
       </div>
@@ -69,7 +65,7 @@ export function TakeFrames({ take, className }: TakeFramesProps) {
         className="mt-3 flex gap-2.5 overflow-x-auto px-5 py-1 lg:grid lg:grid-cols-8 lg:overflow-visible lg:px-0"
       >
         {FRAME_MOMENTS.map((moment, index) => {
-          const timecode = formatTimecode(moment * length);
+          const timecode = formatTimecode(moment * seconds);
           const isReady = index < ready;
           return (
             <li key={moment} className="w-24 flex-none lg:w-auto">
@@ -84,7 +80,7 @@ export function TakeFrames({ take, className }: TakeFramesProps) {
                   <Shot format={VIDEO_FORMATS[format]}>
                     <FrameImage
                       photo={photo}
-                      frame={frameAt(move, speed, moment)}
+                      frame={takeFrame(take.request, moment)}
                       sizes={sizes}
                       alt={`Frame at ${timecode}`}
                     />

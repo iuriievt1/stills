@@ -1,4 +1,4 @@
-import type { ComponentPropsWithRef, ReactNode } from "react";
+import type { ComponentPropsWithRef, ReactNode, Ref } from "react";
 
 import type { VideoFormat } from "@/domain/video";
 import { cx } from "@/lib/cx";
@@ -17,13 +17,15 @@ export function fixedSizes(width: number, zoom = 1): string {
 }
 
 type StageProps = {
+  ref?: Ref<HTMLDivElement>;
   className?: string;
   children: ReactNode;
 };
 
-export function Stage({ className, children }: StageProps) {
+export function Stage({ ref, className, children }: StageProps) {
   return (
     <div
+      ref={ref}
       className={cx(
         "relative mx-4 mt-1.5 aspect-video overflow-hidden rounded-stage-sm bg-backdrop shadow-md select-none lg:m-0 lg:rounded-stage lg:shadow-lg",
         className,
@@ -32,6 +34,17 @@ export function Stage({ className, children }: StageProps) {
       {children}
     </div>
   );
+}
+
+// The largest box of the format's shape that fits in `box`.
+export function fitShot(
+  box: { width: number; height: number },
+  format: VideoFormat,
+): { width: number; height: number } {
+  const ratio = format.width / format.height;
+  return box.width / box.height > ratio
+    ? { width: box.height * ratio, height: box.height }
+    : { width: box.width, height: box.width / ratio };
 }
 
 type ShotProps = ComponentPropsWithRef<"div"> & {
