@@ -60,14 +60,6 @@ export function formatList(items: readonly string[]): string {
   return listFormat.format(items);
 }
 
-export function formatInitials(name: string): string {
-  return name
-    .split(" ")
-    .map((word) => word.charAt(0))
-    .join("")
-    .toUpperCase();
-}
-
 export function formatFactor(factor: number): string {
   return `${decimalFormat.format(factor)}×`;
 }

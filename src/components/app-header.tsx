@@ -1,8 +1,7 @@
+import { UserRound } from "lucide-react";
 import Link from "next/link";
 
-import { ACCOUNT } from "@/content/account";
 import { CreditBalance } from "@/features/credits/credit-balance";
-import { formatInitials } from "@/lib/format";
 import { routes } from "@/lib/routes";
 
 import { ModeNav } from "./mode-nav";
@@ -19,10 +18,10 @@ export function AppHeader() {
         <CreditBalance />
         <span
           role="img"
-          aria-label={ACCOUNT.name}
-          className="hidden size-8.5 place-items-center rounded-full bg-stone text-meta font-semibold text-ink-2 md:grid"
+          aria-label="Demo account"
+          className="grid size-8.5 place-items-center rounded-full bg-stone text-ink-2"
         >
-          {formatInitials(ACCOUNT.name)}
+          <UserRound aria-hidden />
         </span>
       </div>
     </header>
